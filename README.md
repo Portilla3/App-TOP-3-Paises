@@ -16,6 +16,7 @@ tienen esa URL guardada por fuera, así que renombrarla los dejaría sin acceso.
 | `index_mexicocij.html` | México · CIJ | Ingreso y seguimiento |
 | `index_montefenix.html` | México · Monte Fénix | Ingreso y seguimiento |
 | `index_mahanaim.html` | México · Mahanaim | Ingreso y seguimiento |
+| `index_bolivia.html` | Bolivia | Ingreso y seguimiento |
 | `correccion_top_peru.html` | Perú | Corrección de registros |
 | `correccion_top_ecuador.html` | Ecuador | Corrección de registros |
 | `correccion_top_elsalvador.html` | El Salvador | Corrección de registros |
@@ -24,7 +25,7 @@ tienen esa URL guardada por fuera, así que renombrarla los dejaría sin acceso.
 | `correccion_top_montefenix.html` | México · Monte Fénix | Corrección de registros |
 | `correccion_top_mahanaim.html` | México · Mahanaim | Corrección de registros |
 
-Cualquier cambio a un formulario de ingreso son **siete archivos**, y el de
+Cualquier cambio a un formulario de ingreso son **ocho archivos**, y el de
 Perú es el que se olvida.
 
 ### Cómo instalar y correr (computador local)

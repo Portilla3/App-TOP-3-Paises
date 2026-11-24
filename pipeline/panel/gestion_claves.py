@@ -39,6 +39,7 @@ FORMULARIO_POR_PAIS = {
     'El Salvador': 'index_elsalvador.html',
     'México':      'index_mexico.html',
     'México CIJ':  'index_mexicocij.html',
+    'Bolivia':     'index_bolivia.html',
 }
 RAIZ_REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 

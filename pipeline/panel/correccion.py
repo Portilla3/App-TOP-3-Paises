@@ -31,6 +31,7 @@ FORMULARIO_POR_PAIS = {
     'México CIJ':         'index_mexicocij.html',
     'México Monte Fénix': 'index_montefenix.html',
     'México Mahanaim':    'index_mahanaim.html',
+    'Bolivia':            'index_bolivia.html',
 }
 
 SI_NO = {'hurto', 'robo', 'venta_droga', 'rina_pelea', 'otra_accion',

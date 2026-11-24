@@ -1,6 +1,6 @@
 """
 app.py — QALAT · Sistema de Monitoreo de Resultados de Tratamiento
-v5.4 — login por país · Perú / Ecuador / México / México CIJ / El Salvador / México Monte Fénix / México Mahanaim / UNODC
+v5.4 — login por país · Perú / Ecuador / México / México CIJ / El Salvador / México Monte Fénix / México Mahanaim / Bolivia / UNODC
        + pestaña Corrección de registros (editar / eliminar en Supabase)
 """
 import streamlit as st
@@ -196,9 +196,10 @@ PAISES_CONFIG = {
     'México Monte Fénix': {'flag': '🇲🇽', 'color': '#8B1A1A'},
     'México Mahanaim':    {'flag': '🇲🇽', 'color': '#2E5D4B'},
     'El Salvador':        {'flag': '🇸🇻', 'color': '#0F47AF'},
+    'Bolivia':            {'flag': '🇧🇴', 'color': '#007934'},
     'UNODC':        {'flag': '🌐', 'color': NAVY},
 }
-PAISES_ACTIVOS = ['Perú', 'Ecuador', 'México', 'México CIJ', 'El Salvador', 'México Monte Fénix', 'México Mahanaim']   # ← agregar aquí para sumar países
+PAISES_ACTIVOS = ['Perú', 'Ecuador', 'México', 'México CIJ', 'El Salvador', 'México Monte Fénix', 'México Mahanaim', 'Bolivia']   # ← agregar aquí para sumar países
 
 SECRET_KEY_MAP = {
     'Perú':        'PASSWORD_PERU',
@@ -208,6 +209,7 @@ SECRET_KEY_MAP = {
     'México Monte Fénix': 'PASSWORD_MEXICO_MONTEFENIX',
     'México Mahanaim':    'PASSWORD_MEXICO_MAHANAIM',
     'El Salvador':        'PASSWORD_ELSALVADOR',
+    'Bolivia':            'PASSWORD_BOLIVIA',
     'UNODC':       'PASSWORD_UNODC',
 }
 
@@ -862,7 +864,7 @@ with st.sidebar:
 # Monte Fénix y Mahanaim son un solo centro cada una: su perfil de institución ya
 # es el del centro, así que no administran claves de centros.
 SIN_GESTION_DE_CLAVES = {'México Monte Fénix', 'México Mahanaim'}
-PAISES_CON_CLAVES = ['Perú', 'Ecuador', 'El Salvador', 'México', 'México CIJ']
+PAISES_CON_CLAVES = ['Perú', 'Ecuador', 'El Salvador', 'México', 'México CIJ', 'Bolivia']
 
 if es_unodc:
     tab_panel, tab_reportes, tab_correccion, tab_claves, tab_respaldos = st.tabs(
@@ -1065,6 +1067,11 @@ with tab_reportes:
             pass
 
     supabase_data     = st.session_state.get('supabase_df')
+    # Un país recién sumado (Bolivia, 2026-11-24) entra sin ningún TOP: se dice
+    # en castellano en vez de dejar la pestaña con "0 registros" y sin botones.
+    if supabase_data is None:
+        st.info(f'ℹ Aún no hay registros para {pais_fijo or "ningún país"} en la base. '
+                'Los reportes se activan cuando los centros carguen sus primeros TOP.')
     filtro_centro_val = None
     fecha_desde_val   = None
     fecha_hasta_val   = None
@@ -1543,7 +1550,7 @@ with tab_reportes:
 # solo registros de su país, con motivo, y cada cambio queda en top_correcciones.
 # Ver DECISIONES.md, "Los registros se corrigen dentro de la app, con bitácora".
 PAISES_CORRECCION = ['Perú', 'Ecuador', 'El Salvador', 'México', 'México CIJ',
-                     'México Monte Fénix', 'México Mahanaim']
+                     'México Monte Fénix', 'México Mahanaim', 'Bolivia']
 
 
 def _tras_corregir():

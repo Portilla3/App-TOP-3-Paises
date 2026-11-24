@@ -12,7 +12,8 @@ import pytest
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FORMULARIOS = ['index.html', 'index_ecuador.html', 'index_elsalvador.html',
                'index_mexico.html', 'index_mexicocij.html',
-               'index_montefenix.html', 'index_mahanaim.html']
+               'index_montefenix.html', 'index_mahanaim.html',
+               'index_bolivia.html']
 
 
 def _leer(nombre):

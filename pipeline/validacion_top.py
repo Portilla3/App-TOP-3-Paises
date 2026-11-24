@@ -25,6 +25,8 @@ No confundir con el rango de pandas (años 1677-2262), que es un límite
 técnico de la librería, no un criterio clínico; se mantiene como resguardo
 adicional dentro de edad_valida() pero no reemplaza el criterio clínico.
 """
+import functools
+import os
 import re
 import unicodedata
 
@@ -238,6 +240,8 @@ CATEGORIAS_POR_PAIS = {
     'México CIJ':           ['Alcohol', 'Marihuana', 'Metanfetamina', 'Cocaína', 'Sedantes', OTRA_SUSTANCIA],
     'México Monte Fénix':   ['Alcohol', 'Marihuana', 'Metanfetamina', 'Cocaína', 'Sedantes', OTRA_SUSTANCIA],
     'México Mahanaim':      ['Alcohol', 'Marihuana', 'Metanfetamina', 'Cocaína', 'Sedantes', OTRA_SUSTANCIA],
+    # Bolivia usa el formulario de Perú con otros rótulos: mismas sustancias.
+    'Bolivia':              ['Alcohol', 'Marihuana', 'Pasta Base', 'Cocaína', 'Sedantes', OTRA_SUSTANCIA],
 }
 
 # Etiqueta visible por país. México presenta cocaína y crack como una sola
@@ -327,15 +331,83 @@ def etiqueta_sustancia(categoria, pais=None):
 
 
 # Palabras que delatan el país por las sustancias que mide su formulario.
-# Se evalúan en orden: Ecuador antes que Perú, porque Ecuador tiene pasta base
-# además de heroína.
+# Se evalúan en orden: Ecuador antes que la pasta base, porque Ecuador tiene
+# pasta base además de heroína.
+#
+# La pasta base sola ya no delata a nadie (2026-11-24): Perú y Bolivia tienen el
+# mismo formulario de sustancias. Antes devolvía 'Perú', y un archivo de Bolivia
+# sin columna de país quedaba como peruano. Ahora devuelve None, "no se sabe",
+# que es lo seguro: se muestran todas las categorías en vez de recortar.
 _HUELLA_PAIS = [
     ('heroina',       'Ecuador'),
     ('crack',         'El Salvador'),
     ('metanfetamina', 'México'),
-    ('pastabase',     'Perú'),
-    ('pasta base',    'Perú'),
+    ('pastabase',     None),
+    ('pasta base',    None),
 ]
+
+# Formulario TOP de cada país. Sus listas de códigos de centro dicen de qué país
+# es un registro cuando falta la columna de país. La prueba
+# tests/test_bolivia.py exige que coincida con pipeline/panel/correccion.py.
+FORMULARIO_POR_PAIS = {
+    'Perú':               'index.html',
+    'Ecuador':            'index_ecuador.html',
+    'El Salvador':        'index_elsalvador.html',
+    'México':             'index_mexico.html',
+    'México CIJ':         'index_mexicocij.html',
+    'México Monte Fénix': 'index_montefenix.html',
+    'México Mahanaim':    'index_mahanaim.html',
+    'Bolivia':            'index_bolivia.html',
+}
+_RAIZ_REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Nombres que lleva la columna del código de centro: `centro` en Supabase,
+# 'Código del centro de tratamiento' después del RENAME_MAP de la app, y con
+# sufijo _TOP1, _TOP2... en el Base Wide.
+_COLUMNAS_CENTRO = {'centro', 'codigo del centro de tratamiento', 'codigo del centro',
+                    'codigo centro'}
+
+
+@functools.lru_cache(maxsize=None)
+def centros_por_pais(raiz=_RAIZ_REPO):
+    """{país: conjunto de códigos de centro} leído de la lista de cada formulario."""
+    resultado = {}
+    for pais, archivo in FORMULARIO_POR_PAIS.items():
+        try:
+            with open(os.path.join(raiz, archivo), encoding='utf-8') as fh:
+                html = fh.read()
+        except OSError:
+            continue
+        bloque = re.search(r'<select[^>]*\bid="centro"[^>]*>(.*?)</select>', html, re.S)
+        if not bloque:
+            continue
+        codigos = set()
+        for valor, texto in re.findall(r'<option(?:\s+value="([^"]*)")?[^>]*>(.*?)</option>',
+                                        bloque.group(1), re.S):
+            c = (valor if valor is not None and valor != '' else texto).strip().upper()
+            if c and not c.startswith('—'):
+                codigos.add(c)
+        resultado[pais] = frozenset(codigos)
+    return resultado
+
+
+def _pais_por_centro(df):
+    """País al que pertenece la mayoría de los códigos de centro, o None."""
+    cols = [c for c in df.columns
+            if re.sub(r'_top\d+$', '', _norm_str(c)) in _COLUMNAS_CENTRO]
+    if not cols:
+        return None
+    codigos = pd.concat([df[c] for c in cols]).dropna().astype(str).str.strip().str.upper()
+    codigos = codigos[codigos != '']
+    if codigos.empty:
+        return None
+    conteo = {p: int(codigos.isin(cs).sum()) for p, cs in centros_por_pais().items()}
+    conteo = {p: n for p, n in conteo.items() if n > 0}
+    if not conteo:
+        return None
+    maximo = max(conteo.values())
+    ganadores = [p for p, n in conteo.items() if n == maximo]
+    return ganadores[0] if len(ganadores) == 1 else None
 
 
 def detectar_pais(df):
@@ -343,10 +415,12 @@ def detectar_pais(df):
     Devuelve el país de un conjunto de registros.
 
     Primero busca una columna de país, que existe tanto en la tabla de Supabase
-    (`pais`) como en el Base Wide (`pais_TOP1`). Solo si no la encuentra recurre
+    (`pais`) como en el Base Wide (`pais_TOP1`). Si no la encuentra, mira los
+    códigos de centro contra la lista de cada formulario. Solo al final recurre
     a deducirlo por las columnas de días que traen datos, porque el Wide genera
     columnas para todas las sustancias del sistema estén llenas o no, y la sola
-    presencia de `heroina_total` no dice nada.
+    presencia de `heroina_total` no dice nada. La pasta base sola no basta: es
+    de Perú y de Bolivia.
 
     Devuelve None si no logra determinarlo, y en ese caso quien llame debe
     permitir todas las categorías en vez de filtrar de más.
@@ -356,6 +430,10 @@ def detectar_pais(df):
             vals = df[col].dropna().astype(str).str.strip()
             if not vals.empty:
                 return vals.mode().iloc[0]
+
+    por_centro = _pais_por_centro(df)
+    if por_centro:
+        return por_centro
 
     presentes = set()
     for col in df.columns:

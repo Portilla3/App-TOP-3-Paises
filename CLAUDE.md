@@ -69,7 +69,7 @@ Es regla de Rodrigo desde el 27 de octubre de 2026, para no confundirse.
   **Los links de los formularios no cambian.** No se cambia el nombre ni la
   ubicación de ningún formulario (`index.html`, `index_ecuador.html`,
   `index_elsalvador.html`, `index_mexico.html`, `index_mexicocij.html`,
-  `index_montefenix.html`, `index_mahanaim.html`), no se renombra el
+  `index_montefenix.html`, `index_mahanaim.html`, `index_bolivia.html`), no se renombra el
   repositorio y no se toca la configuración de GitHub Pages. Los centros usan
   esos links y no pueden cambiarlos. Se edita el contenido de cada archivo en
   su lugar. Ver DECISIONES.md, "El formulario de Perú se llama `index.html` y
