@@ -24,8 +24,8 @@ CON_NOMBRE = ['index_ecuador.html', 'index_mexicocij.html', 'index_mexico.html',
               'index_elsalvador.html']
 TODOS = list(FORMULARIO_POR_PAIS.values())
 
-# DFIMB002826 (Valle Madero) sigue en la lista hasta que IMSS confirme su baja:
-# está marcado "No" en la planilla, pero cargó un TOP el 2026-12-07.
+# DFIMB002826 (Valle Madero) estaba marcado "No" en la planilla, pero IMSS
+# confirmó el 2026-12-08 que sigue participando. Quedan 12 y se retiran 21.
 IMSS_QUEDAN = ['MCIMB011571', 'DFIMB002843', 'DFIMB002826', 'DFIMB002831', 'DFIMB003012', 'DFIMB002966',
                'DFIMB002995', 'DFIMB002802', 'SPIMB000976', 'VZIMB008963', 'SLIMB000615',
                'CMIMB000470']
@@ -155,8 +155,9 @@ def test_todos_los_centros_de_estos_formularios_tienen_nombre(nombre):
 
 # ── Listas de este cambio ───────────────────────────────────────────────────
 
-def test_imss_bienestar_deja_los_11_que_siguen_y_valle_madero():
+def test_imss_bienestar_deja_12_centros_y_retira_21():
     codigos = [v for v, _ in _opciones('index_mexico.html')]
+    assert len(IMSS_QUEDAN) == 12 and len(IMSS_RETIRADOS) == 21
     assert codigos == IMSS_QUEDAN
     assert not set(codigos) & set(IMSS_RETIRADOS)
 

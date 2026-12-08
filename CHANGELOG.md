@@ -27,9 +27,9 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
   planilla coinciden con los del formulario.
 - México IMSS-Bienestar: la lista queda con los 11 centros marcados "Sí" más
   DFIMB002826 (CECOSAMA "VALLE MADERO"), 12 en total, y se retiran los otros 21
-  marcados "No". Valle Madero está marcado "No" pero cargó un TOP el
-  2026-12-07; por decisión de Rodrigo se mantiene, con su nombre, hasta que IMSS
-  confirme si sale. No se borró ningún registro: 12 de los 21 retirados tienen
+  marcados "No". Valle Madero estaba marcado "No" en la planilla, pero IMSS
+  confirmó el 2026-12-08 que sigue participando: queda con su nombre. No se
+  borró ningún registro: 12 de los 21 retirados tienen
   TOP en la base (50 al 8-dic-2026) y siguen ahí; ninguno tiene clave de
   plataforma.
 - El Salvador: tres centros nuevos, ALA (Asociación REMAR), FRI (Escapa por tu

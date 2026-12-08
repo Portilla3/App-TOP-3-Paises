@@ -8,16 +8,13 @@ sí; el orden es de aparición.
 
 ## Del 2026-12-08 · selector de centros con nombre
 
-**Registros de los 21 centros retirados de IMSS-Bienestar.** Salieron del
-formulario, pero sus 50 TOP (12 centros) siguen en la base. Se borran aparte,
-solo con la confirmación oficial de IMSS por correo y con respaldo previo.
-
-**DFIMB002826 (CECOSAMA "Valle Madero") sigue en la lista hasta que IMSS
-confirme si sale.** Está marcado "No" en la planilla de Cinthia Arreola, pero
-cargó un TOP el 2026-12-07 (4 TOP en total al 8-dic-2026). Si IMSS confirma la
-baja: quitar su opción de `index_mexico.html`, pasarlo de `IMSS_QUEDAN` a
-`IMSS_RETIRADOS` en `tests/test_selector_centros.py` y sumar sus registros a la
-limpieza de arriba.
+**Borrado pendiente de IMSS-Bienestar: 50 TOP de 12 centros.** Son los
+registros de los 21 centros retirados del formulario el 2026-12-08 (12 de ellos
+tienen TOP; el último es del 2026-11-11). Siguen en la base. **Sigue esperando
+el correo oficial de IMSS**: no se borra nada antes, y el borrado va con
+respaldo previo (reglas 5 a 7 de CLAUDE.md). DFIMB002826 (CECOSAMA "Valle
+Madero") no está en este grupo: IMSS confirmó el 2026-12-08 que sigue
+participando, aunque la planilla lo marcaba "No", y queda en el formulario.
 
 **Si falta la columna de país, los TOP de esos 21 centros ya no se reconocen
 como México por su código.** La detección de país mira la lista del formulario.
