@@ -166,6 +166,26 @@
   .sep { border: none; border-top: 1px solid #dde8f5; margin: 16px 0; }
   #otra-accion-desc-wrap { margin-top: 10px; display: none; }
   input.inp-error { border-color: var(--rojo) !important; background: #fff0f0 !important; color: var(--rojo) !important; box-shadow: 0 0 0 2px rgba(220,38,38,.18) !important; }
+  /* ── Selector de centros con búsqueda (igual en todos los formularios) ── */
+  .selector-centro { position: relative; }
+  .selector-centro .selector-centro-nativo { display: none; }
+  .selector-centro .selector-centro-input { font-size: 16px; }
+  .selector-centro-lista {
+    position: absolute; left: 0; right: 0; top: 100%;
+    margin: 4px 0 0; padding: 4px 0; list-style: none;
+    background: #fff; border: 1.5px solid var(--azul-med, #2563a8);
+    border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.14);
+    max-height: 280px; overflow-y: auto; z-index: 60;
+  }
+  .selector-centro-lista[hidden] { display: none; }
+  .selector-centro-lista li {
+    padding: 10px 12px; cursor: pointer; font-size: .92rem; line-height: 1.3;
+    border-bottom: 1px solid #f0f2f5;
+  }
+  .selector-centro-lista li:last-child { border-bottom: none; }
+  .selector-centro-lista li .cod { font-weight: 600; color: var(--azul, #1a3a5c); }
+  .selector-centro-lista li.activo, .selector-centro-lista li:hover { background: var(--azul-claro, #dbeafe); }
+  .selector-centro-lista li.vacio { color: #6b7280; cursor: default; background: none; }
 </style>
 </head>
 <body>
@@ -192,7 +212,27 @@
           <label>Centro <span class="req">*</span></label>
           <select id="centro" required>
             <option value="">— Seleccione centro —</option>
-            <option>AOT9462</option><option>AZC9320</option><option>BJZ9450</option><option>CHA9490</option><option>CUJ9461</option><option>DGO9680</option><option>GDC9880</option><option>IZO9370</option><option>IZP9470</option><option>MXL9661</option><option>MHI9430</option><option>MTY9510</option><option>NAU9381</option><option>SLP9830</option><option>TLT9330</option><option>TLP9480</option><option>HNL9560</option><option>HZP9840</option><option>HZG9882</option><option>VCZ9360</option><option>ZNT9841</option>
+            <option value="AOT9462">AOT9462 · CIJ Álvaro Obregón Oriente</option>
+            <option value="AZC9320">AZC9320 · CIJ Azcapotzalco</option>
+            <option value="BJZ9450">BJZ9450 · CIJ Benito Juárez</option>
+            <option value="CHA9490">CHA9490 · CIJ Chalco</option>
+            <option value="CUJ9461">CUJ9461 · CIJ Cuajimalpa</option>
+            <option value="DGO9680">DGO9680 · CIJ Durango</option>
+            <option value="GDC9880">GDC9880 · CIJ Guadalajara Centro</option>
+            <option value="IZO9370">IZO9370 · CIJ Iztapalapa Oriente</option>
+            <option value="IZP9470">IZP9470 · CIJ Iztapalapa Poniente</option>
+            <option value="MXL9661">MXL9661 · CIJ Mexicali</option>
+            <option value="MHI9430">MHI9430 · CIJ Miguel Hidalgo</option>
+            <option value="MTY9510">MTY9510 · CIJ Monterrey</option>
+            <option value="NAU9381">NAU9381 · CIJ Naucalpan</option>
+            <option value="SLP9830">SLP9830 · CIJ San Luis Potosí</option>
+            <option value="TLT9330">TLT9330 · CIJ Tlalnepantla</option>
+            <option value="TLP9480">TLP9480 · CIJ Tlalpan</option>
+            <option value="HNL9560">HNL9560 · UTR Nuevo León</option>
+            <option value="HZP9840">HZP9840 · UTR Zapopan</option>
+            <option value="HZG9882">HZG9882 · UTR Zapotlán el Grande</option>
+            <option value="VCZ9360">VCZ9360 · CIJ Venustiano Carranza</option>
+            <option value="ZNT9841">ZNT9841 · CIJ Zapopan Norte</option>
           </select>
         </div>
         <div class="campo">
@@ -760,6 +800,11 @@ function _mostrarAvisoEtapa(etapaTexto) {
 
 async function enviarFormulario() {
   let ok=true, errMsg=[];
+  // Centro: solo uno de la lista. Ver el selector de centros al final.
+  if (typeof validarCentroLista === 'function' && !validarCentroLista()) {
+    ok = false;
+    errMsg.push('Elija el centro de la lista: búsquelo por código o por nombre.');
+  }
 
   const _etapaSel = document.getElementById('etapa');
   const _etapaVal = _etapaSel ? _etapaSel.value : '';
@@ -871,6 +916,177 @@ async function enviarFormulario() {
   } catch(e){ mostrarToast('Error de conexión. Verifique su internet.',true); }
   btn.disabled=false; btn.textContent='✓ Enviar registro';
 }
+</script>
+<script>
+// ── Selector de centros con búsqueda (igual en todos los formularios) ────────
+// La lista de centros vive en <select id="centro">. Cada <option> lleva el
+// código en value y, si el país mandó el nombre, el texto "CÓDIGO · Nombre".
+// Para poner nombres en otro formulario basta con escribir así sus opciones
+// y copiar este bloque y su CSS. Este bloque esconde el select y pone encima
+// un buscador por código o nombre. Solo deja elegir centros de la lista, y a
+// la base va únicamente el value del select: el código, nunca el nombre.
+// Ver DECISIONES.md, "El selector de centros guarda solo el código".
+(function () {
+  var SEP = ' · ';
+  var sel = document.getElementById('centro');
+  if (!sel) return;
+  function norm(t) {
+    t = String(t || '');
+    if (t.normalize) t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return t.toUpperCase().replace(/\s+/g, ' ').trim();
+  }
+  var centros = [];
+  Array.prototype.forEach.call(sel.options, function (o) {
+    var texto = o.text.replace(/\s+/g, ' ').trim();
+    var i = texto.indexOf(SEP);
+    var codigo = (o.getAttribute('value') !== null ? o.getAttribute('value')
+                  : (i >= 0 ? texto.slice(0, i) : texto)).trim();
+    if (!codigo) return;
+    o.value = codigo;                       // nunca se envía el nombre
+    var nombre = i >= 0 ? texto.slice(i + SEP.length).trim() : '';
+    centros.push({ codigo: codigo, nombre: nombre,
+                   etiqueta: nombre ? codigo + SEP + nombre : codigo,
+                   clave: norm(codigo + ' ' + nombre) });
+  });
+
+  var caja = document.createElement('div');
+  caja.className = 'selector-centro';
+  var input = document.createElement('input');
+  input.type = 'text';
+  input.id = 'centro_buscar';
+  input.className = 'selector-centro-input';
+  input.placeholder = 'Escriba el código o el nombre del centro';
+  input.autocomplete = 'off';
+  input.setAttribute('autocapitalize', 'off');
+  input.setAttribute('spellcheck', 'false');
+  input.setAttribute('role', 'combobox');
+  input.setAttribute('aria-autocomplete', 'list');
+  input.setAttribute('aria-expanded', 'false');
+  input.setAttribute('aria-controls', 'centro_lista');
+  input.setAttribute('aria-label', 'Centro');
+  var lista = document.createElement('ul');
+  lista.id = 'centro_lista';
+  lista.className = 'selector-centro-lista';
+  lista.setAttribute('role', 'listbox');
+  lista.hidden = true;
+  sel.parentNode.insertBefore(caja, sel);
+  caja.appendChild(input);
+  caja.appendChild(lista);
+  caja.appendChild(sel);
+  sel.classList.add('selector-centro-nativo');
+  sel.tabIndex = -1;
+  sel.setAttribute('aria-hidden', 'true');
+
+  var visibles = [], activo = -1;
+
+  function elegido() {
+    for (var k = 0; k < centros.length; k++) if (centros[k].codigo === sel.value) return centros[k];
+    return null;
+  }
+  function cerrar() {
+    lista.hidden = true; activo = -1;
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+  }
+  function marcar(n) {
+    var items = lista.querySelectorAll('li[role="option"]');
+    for (var k = 0; k < items.length; k++) items[k].classList.toggle('activo', k === n);
+    activo = n;
+    if (items[n]) {
+      input.setAttribute('aria-activedescendant', items[n].id);
+      items[n].scrollIntoView({ block: 'nearest' });
+    }
+  }
+  function pintar(consulta) {
+    var palabras = norm(consulta).split(' ').filter(Boolean);
+    visibles = centros.filter(function (c) {
+      return palabras.every(function (p) { return c.clave.indexOf(p) >= 0; });
+    });
+    lista.innerHTML = '';
+    if (!visibles.length) {
+      var v = document.createElement('li');
+      v.className = 'vacio';
+      v.textContent = 'Ningún centro coincide. Revise lo escrito.';
+      lista.appendChild(v);
+    }
+    visibles.forEach(function (c, k) {
+      var li = document.createElement('li');
+      li.id = 'centro_op_' + k;
+      li.setAttribute('role', 'option');
+      var cod = document.createElement('span');
+      cod.className = 'cod';
+      cod.textContent = c.codigo;
+      li.appendChild(cod);
+      if (c.nombre) li.appendChild(document.createTextNode(SEP + c.nombre));
+      li.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      li.addEventListener('click', function () { elegir(c); });
+      lista.appendChild(li);
+    });
+    lista.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+    marcar(visibles.length ? 0 : -1);
+  }
+  function elegir(c) {
+    sel.value = c.codigo;
+    input.value = c.etiqueta;
+    input.classList.remove('error');
+    sel.classList.remove('error');
+    cerrar();
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  // Lo escrito vale solo si es exactamente un código o una etiqueta de la lista.
+  function exacto(texto) {
+    var t = norm(texto);
+    for (var k = 0; k < centros.length; k++) {
+      if (norm(centros[k].codigo) === t || norm(centros[k].etiqueta) === t) return centros[k];
+    }
+    return null;
+  }
+
+  input.addEventListener('focus', function () {
+    pintar(elegido() ? '' : input.value);
+    if (elegido()) input.select();
+  });
+  input.addEventListener('input', function () {
+    sel.value = '';                         // el texto libre no es un centro
+    pintar(input.value);
+  });
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (lista.hidden) { pintar(input.value); return; }
+      if (!visibles.length) return;
+      var n = activo + (e.key === 'ArrowDown' ? 1 : -1);
+      marcar((n + visibles.length) % visibles.length);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (!lista.hidden && visibles[activo]) elegir(visibles[activo]);
+    } else if (e.key === 'Escape') {
+      cerrar();
+      var c = elegido();
+      if (c) input.value = c.etiqueta;
+    }
+  });
+  input.addEventListener('blur', function () {
+    cerrar();
+    var c = elegido() || exacto(input.value);
+    if (c) { elegir(c); return; }
+    sel.value = '';
+    if (input.value.trim()) input.classList.add('error');
+  });
+  if (sel.form) sel.form.addEventListener('reset', function () {
+    setTimeout(function () { input.value = ''; input.classList.remove('error'); cerrar(); }, 0);
+  });
+
+  // La usa enviarFormulario: el centro tiene que ser uno de la lista.
+  window.validarCentroLista = function () {
+    var c = elegido();
+    if (c) { input.value = c.etiqueta; input.classList.remove('error'); return true; }
+    sel.value = '';
+    input.classList.add('error');
+    return false;
+  };
+})();
 </script>
 </body>
 </html>

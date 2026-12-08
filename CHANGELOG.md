@@ -6,6 +6,44 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 ---
 
+## 2026-12-08
+
+- Selector de centros con nombre en `index_ecuador.html`, `index_mexicocij.html`,
+  `index_mexico.html` e `index_elsalvador.html`. La lista muestra
+  "CÓDIGO · Nombre" y se busca escribiendo parte del código o del nombre, sin
+  importar tildes ni mayúsculas. Cada `<option>` lleva ahora el código en
+  `value`; un bloque de JavaScript y CSS, igual en los cuatro, esconde el select
+  y pone encima el buscador. A la base sigue llegando solo el código en
+  `centro`; el texto libre deja el centro vacío y el envío se bloquea con "Elija
+  el centro de la lista". Sin librerías externas; los links no cambian. Ver
+  DECISIONES.md, "El selector de centros guarda solo el código".
+- Nombres: Ecuador, 46, planilla de Belén Estrella (MSP) del 17-nov-2026, con
+  SAI001788 corregido a "HOSPITAL ALBERTO CORREA CORNEJO" según su correo del
+  mismo día. México CIJ, 21, planilla de Diana Jiménez del 10-nov-2026.
+  México IMSS-Bienestar, planilla de Cinthia Arreola del 4-dic-2026. El
+  Salvador, nombres aprobados por Gloria Salinas el 8-dic-2026. Se quitaron
+  espacios sobrantes al final de dos nombres y las comillas dobles se escriben
+  `&quot;` en el HTML. Ningún nombre pasa de 40 caracteres. Los códigos de cada
+  planilla coinciden con los del formulario.
+- México IMSS-Bienestar: la lista queda con los 11 centros marcados "Sí" más
+  DFIMB002826 (CECOSAMA "VALLE MADERO"), 12 en total, y se retiran los otros 21
+  marcados "No". Valle Madero estaba marcado "No" en la planilla, pero IMSS
+  confirmó el 2026-12-08 que sigue participando: queda con su nombre. No se
+  borró ningún registro: 12 de los 21 retirados tienen
+  TOP en la base (50 al 8-dic-2026) y siguen ahí; ninguno tiene clave de
+  plataforma.
+- El Salvador: tres centros nuevos, ALA (Asociación REMAR), FRI (Escapa por tu
+  Vida) y NER (Hogar CREA El Salvador). Se verificó que esos códigos no están
+  en ningún otro formulario ni en `top_registros`, `irt_registros`,
+  `centro_credenciales` ni `centro_bitacora`.
+- Pruebas nuevas en `tests/test_selector_centros.py`: lo que se envía es el
+  código, no se puede enviar un centro fuera de la lista, cada código tiene a lo
+  sumo un nombre, el selector es igual en los cuatro formularios y la app sigue
+  leyendo solo códigos. Las pruebas leen el HTML; el comportamiento se revisó a
+  mano en un navegador con el archivo local y el envío interceptado: búsqueda,
+  elección con Enter, texto libre rechazado y `"centro":"ALA"` en el envío, sin
+  el nombre.
+
 ## 2026-12-07
 
 - Respaldo semanal automático de la base, fuera del repositorio (el script y su

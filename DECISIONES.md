@@ -512,6 +512,43 @@ tiene. Agregar esa pregunta sería modificar el instrumento.
 
 ---
 
+### El selector de centros guarda solo el código
+**Regla.** En el formulario TOP, la lista de centros muestra "CÓDIGO · Nombre"
+y deja buscar escribiendo parte del código o del nombre. A la base llega
+**solo el código**, en el mismo campo `centro` de siempre. El nombre nunca se
+envía ni se guarda. Solo se puede elegir un centro de la lista: lo escrito a
+mano que no coincide exactamente con un código o con "CÓDIGO · Nombre" deja el
+centro vacío y bloquea el envío. Cada código tiene a lo sumo un nombre, de
+hasta 40 caracteres, el que mandó el país.
+
+**Cómo está hecho.** La lista sigue siendo el `<select id="centro">` del HTML,
+con una opción por centro: `<option value="CÓDIGO">CÓDIGO · Nombre</option>`.
+El código va en `value` y el nombre solo en el texto. Un bloque de JavaScript
+igual en todos los formularios esconde ese select y pone encima el buscador;
+lo que se envía sigue siendo el `value` del select. Para llevarlo a otro país
+basta escribir así sus opciones y copiar el bloque y su CSS. Sin librerías
+externas. Si el JavaScript del buscador no carga, queda el select de siempre.
+
+**Fundamento.** Con solo códigos es fácil cargar un TOP en el centro
+equivocado, y un seguimiento mal atribuido no se une a su ingreso. El nombre
+ayuda a elegir bien, pero no sirve como dato: los centros cambian de nombre, se
+escriben de varias formas y la base, los reportes, el login y la detección de
+país ya funcionan por código. Guardar el nombre crearía una segunda
+identificación que se desalinea. La app (detección de país, claves de centros y
+corrección) lee la lista del formulario y toma el `value`, así que sigue viendo
+solo códigos.
+
+**Desde.** Ecuador, México CIJ, México IMSS-Bienestar y El Salvador, el
+2026-12-08, con los nombres que mandó cada país. Los demás formularios siguen
+con solo el código hasta que lleguen sus nombres.
+
+**Dónde vive.** Los cuatro formularios. Sus pruebas, en
+`tests/test_selector_centros.py`.
+
+*2026-12-08*
+
+---
+
 ## Análisis
 
 ### No se implementa el índice de cambio fiable
