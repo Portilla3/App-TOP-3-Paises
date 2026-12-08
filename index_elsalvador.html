@@ -1346,7 +1346,7 @@ async function enviarFormulario() {
   if (!sel) return;
   function norm(t) {
     t = String(t || '');
-    if (t.normalize) t = t.normalize('NFD').replace(/[̀-ͯ]/g, '');
+    if (t.normalize) t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     return t.toUpperCase().replace(/\s+/g, ' ').trim();
   }
   var centros = [];

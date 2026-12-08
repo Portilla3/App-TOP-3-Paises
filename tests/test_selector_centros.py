@@ -24,10 +24,12 @@ CON_NOMBRE = ['index_ecuador.html', 'index_mexicocij.html', 'index_mexico.html',
               'index_elsalvador.html']
 TODOS = list(FORMULARIO_POR_PAIS.values())
 
-IMSS_QUEDAN = ['MCIMB011571', 'DFIMB002843', 'DFIMB002831', 'DFIMB003012', 'DFIMB002966',
+# DFIMB002826 (Valle Madero) sigue en la lista hasta que IMSS confirme su baja:
+# está marcado "No" en la planilla, pero cargó un TOP el 2026-12-07.
+IMSS_QUEDAN = ['MCIMB011571', 'DFIMB002843', 'DFIMB002826', 'DFIMB002831', 'DFIMB003012', 'DFIMB002966',
                'DFIMB002995', 'DFIMB002802', 'SPIMB000976', 'VZIMB008963', 'SLIMB000615',
                'CMIMB000470']
-IMSS_RETIRADOS = ['DFIMB002855', 'DFIMB002085', 'DFIMB002826', 'DFIMB002756', 'DFIMB002942',
+IMSS_RETIRADOS = ['DFIMB002855', 'DFIMB002085', 'DFIMB002756', 'DFIMB002942',
                   'DFIMB002860', 'DFIM003000', 'DFIMB002732', 'DFIMB001851', 'DFIMB002785',
                   'DFIMB002930', 'DFIMB002872', 'DFIMB002896', 'DFIBM002971', 'DFIMB003024',
                   'DFIMB002901', 'DFIMB002913', 'DFIMB002814', 'TSIMB002532', 'VZIMB002354',
@@ -121,6 +123,8 @@ def test_el_selector_es_el_mismo_en_los_cuatro_formularios():
     js = {bloque(n, '// ── Selector de centros con búsqueda', '</script>') for n in CON_NOMBRE}
     css = {bloque(n, '/* ── Selector de centros con búsqueda', '</style>') for n in CON_NOMBRE}
     assert len(js) == 1 and len(css) == 1
+    # El rango de tildes se escribe con códigos visibles, no con caracteres invisibles.
+    assert r"replace(/[\u0300-\u036f]/g, '')" in js.pop()
 
 
 # ── Cada código tiene a lo sumo un nombre ───────────────────────────────────
@@ -151,7 +155,7 @@ def test_todos_los_centros_de_estos_formularios_tienen_nombre(nombre):
 
 # ── Listas de este cambio ───────────────────────────────────────────────────
 
-def test_imss_bienestar_deja_solo_los_11_que_siguen():
+def test_imss_bienestar_deja_los_11_que_siguen_y_valle_madero():
     codigos = [v for v, _ in _opciones('index_mexico.html')]
     assert codigos == IMSS_QUEDAN
     assert not set(codigos) & set(IMSS_RETIRADOS)

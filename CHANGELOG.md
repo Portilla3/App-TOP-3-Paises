@@ -25,9 +25,12 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
   espacios sobrantes al final de dos nombres y las comillas dobles se escriben
   `&quot;` en el HTML. Ningún nombre pasa de 40 caracteres. Los códigos de cada
   planilla coinciden con los del formulario.
-- México IMSS-Bienestar: la lista queda con los 11 centros marcados "Sí" y se
-  retiran los 22 marcados "No". No se borró ningún registro: 13 de esos 22
-  tienen TOP en la base (54 al 8-dic-2026) y siguen ahí; ninguno tiene clave de
+- México IMSS-Bienestar: la lista queda con los 11 centros marcados "Sí" más
+  DFIMB002826 (CECOSAMA "VALLE MADERO"), 12 en total, y se retiran los otros 21
+  marcados "No". Valle Madero está marcado "No" pero cargó un TOP el
+  2026-12-07; por decisión de Rodrigo se mantiene, con su nombre, hasta que IMSS
+  confirme si sale. No se borró ningún registro: 12 de los 21 retirados tienen
+  TOP en la base (50 al 8-dic-2026) y siguen ahí; ninguno tiene clave de
   plataforma.
 - El Salvador: tres centros nuevos, ALA (Asociación REMAR), FRI (Escapa por tu
   Vida) y NER (Hogar CREA El Salvador). Se verificó que esos códigos no están

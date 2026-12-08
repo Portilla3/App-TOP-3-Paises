@@ -214,6 +214,7 @@
             <option value="">— Seleccione centro —</option>
             <option value="MCIMB011571">MCIMB011571 · CENTRO NEZAHUALCOYOTL PIRULES</option>
             <option value="DFIMB002843">DFIMB002843 · CECOSAMA GUSTAVO A. MADERO FELIPE B.</option>
+            <option value="DFIMB002826">DFIMB002826 · CECOSAMA &quot;VALLE MADERO&quot;</option>
             <option value="DFIMB002831">DFIMB002831 · CECOSAMA &quot;LA MALINCHE&quot;</option>
             <option value="DFIMB003012">DFIMB003012 · CECOSAMA EL ARENAL CUARTA SECCIÓN</option>
             <option value="DFIMB002966">DFIMB002966 · CECOSAMA 13 DE SEPTIEMBRE</option>
@@ -922,7 +923,7 @@ async function enviarFormulario() {
   if (!sel) return;
   function norm(t) {
     t = String(t || '');
-    if (t.normalize) t = t.normalize('NFD').replace(/[̀-ͯ]/g, '');
+    if (t.normalize) t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     return t.toUpperCase().replace(/\s+/g, ' ').trim();
   }
   var centros = [];
