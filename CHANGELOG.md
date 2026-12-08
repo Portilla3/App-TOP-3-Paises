@@ -6,6 +6,23 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 ---
 
+## 2026-12-07
+
+- Respaldo semanal automático de la base, fuera del repositorio (el script y su
+  configuración viven en `%USERPROFILE%\.qalat_respaldo` del PC de Rodrigo, no
+  en GitHub). Ahora se conecta a Postgres con el usuario `respaldo_lectura`
+  (sesión en solo lectura, `default_transaction_read_only=on`) en vez de la
+  clave secreta de la API, por el pooler de Supabase (`aws-*-us-east-1`), porque
+  la conexión directa es solo IPv6 y no responde desde ese PC. Baja en una sola
+  transacción todas las tablas de `public` que ese usuario puede leer y compara
+  el conteo de cada una antes de guardar. Deja un `.xlsx` y un `.json.gz` con
+  fecha en `OneDrive\Respaldos QALAT`, conserva 12 y anota cada ejecución en
+  `respaldo_log.txt`. Quedan fuera, por falta de permiso a propósito:
+  `centro_credenciales`, `pais_admin` y `backup_credenciales_grupo4_20261019`.
+  Tarea de Windows "Respaldo QALAT semanal", lunes 10:00. Entre el 23 de
+  noviembre y el 7 de diciembre corrió tres veces y falló las tres por falta de
+  clave: no hubo respaldos en ese período.
+
 ## 2026-11-17
 
 - Formularios TOP versión 2, en los siete (`index.html`, `index_ecuador.html`,
