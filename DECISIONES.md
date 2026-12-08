@@ -968,7 +968,7 @@ una versión lo quite, la app no arranca. Decidido por Rodrigo el 2026-11-01.
 **Regla.** El país de un conjunto de registros sale de la columna de país. Si no
 está, sale de los códigos de centro, comparados con la lista del formulario de
 cada país. Si tampoco están, las sustancias sirven solo cuando son exclusivas de
-un formulario (heroína, crack, metanfetamina). La pasta base sola deja el país
+un formulario (ver la regla siguiente, que la ajustó). La pasta base sola deja el país
 como desconocido y se muestran todas las categorías. Pruebas en
 `tests/test_bolivia.py`.
 
@@ -979,6 +979,20 @@ desconocido no recorta nada; un país equivocado sí. Pedido por Rodrigo al suma
 Bolivia.
 
 *2026-11-24*
+
+### El crack solo y la metanfetamina sola tampoco dicen el país
+**Regla.** Desde que existe Honduras, el crack lo usan El Salvador y Honduras, y
+la metanfetamina, México y Honduras. Sin columna de país ni códigos de centro,
+solo la heroína identifica un país (Ecuador), y crack junto con metanfetamina
+identifica Honduras. El crack solo o la metanfetamina sola dejan el país como
+desconocido. Pruebas en `tests/test_honduras.py` y `tests/test_decisiones.py`.
+
+**Fundamento.** La misma regla de la pasta base: un país desconocido no recorta
+nada; un país equivocado sí. Antes, un archivo de Honduras sin columna de país y
+sin metanfetamina se habría declarado El Salvador. En la base, la columna `pais`
+siempre viene, así que esto solo cuenta para un Excel subido a mano.
+
+*2026-12-08*
 
 ---
 

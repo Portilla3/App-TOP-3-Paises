@@ -202,7 +202,14 @@ def test_pais_se_lee_de_la_columna_cuando_existe():
 def test_pais_no_se_deduce_de_columnas_vacias():
     """El Wide genera columnas para todas las sustancias, llenas o no."""
     df = pd.DataFrame({'heroina_total': [None, None], 'crack_total': [3, 5]})
-    assert detectar_pais(df) == 'El Salvador'
+    assert detectar_pais(df) != 'Ecuador'
+    # Desde Honduras (2026-12-08) el crack solo es de El Salvador y de Honduras:
+    # no dice el país. Ver tests/test_honduras.py.
+    assert detectar_pais(df) is None
+    df['metanfetamina_total'] = [None, None]
+    assert detectar_pais(df) is None
+    df['heroina_total'] = [2, None]
+    assert detectar_pais(df) == 'Ecuador'
 
 
 def test_pais_desconocido_devuelve_none():
