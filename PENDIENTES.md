@@ -6,6 +6,17 @@ sí; el orden es de aparición.
 
 ---
 
+## Del 2026-12-08 · Honduras
+
+**Falta crear la clave de administrador de Honduras en `pais_admin`.** Sin esa
+fila nadie puede usar "Claves de centros" para Honduras. Se crea cuando Honduras
+vaya a dar acceso a sus centros, con la consulta de `sql/admin_claves_centros.sql`
+y solo `'Honduras'` en la lista (o `'Bolivia', 'Honduras'` si se hacen juntas).
+
+**Falta el secreto `PASSWORD_HONDURAS` en Streamlit Cloud.** Sin él, nadie puede
+entrar al perfil de gobierno de Honduras. Se crea antes de juntar la rama con
+`main`.
+
 ## Del 2026-12-08 · selector de centros con nombre
 
 **Borrado pendiente de IMSS-Bienestar: 50 TOP de 12 centros.** Son los

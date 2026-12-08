@@ -8,6 +8,25 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 ## 2026-12-08
 
+- Honduras, país nuevo. Formulario `index_honduras.html`, copia de
+  `index_elsalvador.html` (la que ya tiene crack y el selector con nombre):
+  título y portada de Honduras, guarda `pais:'Honduras'`, los siete centros
+  aprobados el 28-nov-2026 con su nombre (CAIDT01, CAIDS02, CICR03, HSR04,
+  CREA05, FENIX06, CERE07; ninguno existe en otro país). Sustancias y unidades
+  según el PDF "TOP Honduras (noviembre 2026)": alcohol, marihuana
+  (cigarrillos/día), crack, cocaína (gramos/día) y metanfetamina (cristal) en
+  gramos/día, que reemplaza a los sedantes; tranquilizantes y pastillas van en
+  "Otra sustancia problema". Etiquetas de transgresión ("Venta de droga",
+  "Riña") y de la sección 3 tomadas del PDF. `app.py`: Honduras en
+  `PAISES_CONFIG`, `PAISES_ACTIVOS`, `PAISES_CON_CLAVES` y `PAISES_CORRECCION`,
+  con su clave `PASSWORD_HONDURAS`. `validacion_top.py`: categorías y etiqueta
+  "Metanfetamina (cristal)" de Honduras; la detección por sustancias ahora
+  reconoce Honduras por crack más metanfetamina, y el crack solo o la
+  metanfetamina sola ya no dicen el país (ver DECISIONES.md, "El crack solo y la
+  metanfetamina sola tampoco dicen el país"). `correccion.py` y
+  `gestion_claves.py` leen su lista de `index_honduras.html`. Pruebas en
+  `tests/test_honduras.py`, y Honduras sumado a las de formularios, reportes y
+  selector.
 - Selector de centros con nombre en `index_ecuador.html`, `index_mexicocij.html`,
   `index_mexico.html` e `index_elsalvador.html`. La lista muestra
   "CÓDIGO · Nombre" y se busca escribiendo parte del código o del nombre, sin

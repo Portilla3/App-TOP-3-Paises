@@ -242,6 +242,9 @@ CATEGORIAS_POR_PAIS = {
     'México Mahanaim':      ['Alcohol', 'Marihuana', 'Metanfetamina', 'Cocaína', 'Sedantes', OTRA_SUSTANCIA],
     # Bolivia usa el formulario de Perú con otros rótulos: mismas sustancias.
     'Bolivia':              ['Alcohol', 'Marihuana', 'Pasta Base', 'Cocaína', 'Sedantes', OTRA_SUSTANCIA],
+    # Honduras (TOP v2, nov-2026): crack y metanfetamina; los sedantes van en
+    # "Otra sustancia problema".
+    'Honduras':             ['Alcohol', 'Marihuana', 'Crack', 'Cocaína', 'Metanfetamina', OTRA_SUSTANCIA],
 }
 
 # Etiqueta visible por país. México presenta cocaína y crack como una sola
@@ -252,6 +255,7 @@ ETIQUETAS_POR_PAIS = {
     'México Monte Fénix':   {'Cocaína': 'Cocaína/crack', 'Metanfetamina': 'Metanfetamina (cristal)'},
     'México Mahanaim':      {'Cocaína': 'Cocaína/crack', 'Metanfetamina': 'Metanfetamina (cristal)'},
     'Ecuador':              {'Pasta Base': 'Pasta Base/basuco'},
+    'Honduras':             {'Metanfetamina': 'Metanfetamina (cristal)'},
 }
 
 # Sinónimos y erratas del histórico, de cuando el campo era texto libre.
@@ -330,21 +334,20 @@ def etiqueta_sustancia(categoria, pais=None):
     return ETIQUETAS_POR_PAIS.get(pais, {}).get(categoria, categoria)
 
 
-# Palabras que delatan el país por las sustancias que mide su formulario.
-# Se evalúan en orden: Ecuador antes que la pasta base, porque Ecuador tiene
-# pasta base además de heroína.
+# Sustancias que delatan el país, solo cuando la combinación es exclusiva de un
+# formulario. Se evalúan en orden; si ninguna calza, el país queda desconocido
+# (None), que es lo seguro: se muestran todas las categorías en vez de recortar.
 #
 # La pasta base sola ya no delata a nadie (2026-11-24): Perú y Bolivia tienen el
-# mismo formulario de sustancias. Antes devolvía 'Perú', y un archivo de Bolivia
-# sin columna de país quedaba como peruano. Ahora devuelve None, "no se sabe",
-# que es lo seguro: se muestran todas las categorías en vez de recortar.
+# mismo formulario de sustancias. Desde Honduras (2026-12-08) tampoco el crack
+# solo (El Salvador y Honduras) ni la metanfetamina sola (México y Honduras).
+# Crack con metanfetamina, en cambio, solo está en el formulario de Honduras.
+# Ver DECISIONES.md, "La pasta base sola no dice el país".
 _HUELLA_PAIS = [
-    ('heroina',       'Ecuador'),
-    ('crack',         'El Salvador'),
-    ('metanfetamina', 'México'),
-    ('pastabase',     None),
-    ('pasta base',    None),
+    (('heroina',),               'Ecuador'),
+    (('crack', 'metanfetamina'), 'Honduras'),
 ]
+_SUSTANCIAS_HUELLA = ('heroina', 'crack', 'metanfetamina')
 
 # Formulario TOP de cada país. Sus listas de códigos de centro dicen de qué país
 # es un registro cuando falta la columna de país. La prueba
@@ -358,6 +361,7 @@ FORMULARIO_POR_PAIS = {
     'México Monte Fénix': 'index_montefenix.html',
     'México Mahanaim':    'index_mahanaim.html',
     'Bolivia':            'index_bolivia.html',
+    'Honduras':           'index_honduras.html',
 }
 _RAIZ_REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -420,7 +424,8 @@ def detectar_pais(df):
     a deducirlo por las columnas de días que traen datos, porque el Wide genera
     columnas para todas las sustancias del sistema estén llenas o no, y la sola
     presencia de `heroina_total` no dice nada. La pasta base sola no basta: es
-    de Perú y de Bolivia.
+    de Perú y de Bolivia. Tampoco el crack solo (El Salvador y Honduras) ni la
+    metanfetamina sola (México y Honduras).
 
     Devuelve None si no logra determinarlo, y en ese caso quien llame debe
     permitir todas las categorías en vez de filtrar de más.
@@ -438,10 +443,11 @@ def detectar_pais(df):
     presentes = set()
     for col in df.columns:
         n = _norm_str(col)
-        for huella, _ in _HUELLA_PAIS:
+        for huella in _SUSTANCIAS_HUELLA:
             if huella in n and df[col].notna().any():
                 presentes.add(huella)
-    return next((p for huella, p in _HUELLA_PAIS if huella in presentes), None)
+    return next((p for requeridas, p in _HUELLA_PAIS
+                 if all(r in presentes for r in requeridas)), None)
 
 
 # ── Episodios de tratamiento ────────────────────────────────────────────────

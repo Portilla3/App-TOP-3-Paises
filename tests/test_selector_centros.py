@@ -21,7 +21,7 @@ from pipeline.validacion_top import FORMULARIO_POR_PAIS, centros_por_pais  # noq
 
 SEP = ' · '
 CON_NOMBRE = ['index_ecuador.html', 'index_mexicocij.html', 'index_mexico.html',
-              'index_elsalvador.html']
+              'index_elsalvador.html', 'index_honduras.html']
 TODOS = list(FORMULARIO_POR_PAIS.values())
 
 # DFIMB002826 (Valle Madero) estaba marcado "No" en la planilla, pero IMSS
@@ -114,7 +114,7 @@ def test_no_se_puede_enviar_un_centro_fuera_de_la_lista(nombre):
     assert "window.validarCentroLista" in html
 
 
-def test_el_selector_es_el_mismo_en_los_cuatro_formularios():
+def test_el_selector_es_el_mismo_en_todos_los_formularios_con_nombre():
     """Para llevarlo a otro país basta copiar el bloque y escribir los nombres."""
     def bloque(nombre, inicio, fin):
         h = _leer(nombre)
