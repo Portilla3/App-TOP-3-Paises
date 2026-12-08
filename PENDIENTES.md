@@ -6,6 +6,29 @@ sí; el orden es de aparición.
 
 ---
 
+## Del 2026-12-08 · selector de centros con nombre
+
+**Registros de los 22 centros retirados de IMSS-Bienestar.** Salieron del
+formulario, pero sus 54 TOP (13 centros) siguen en la base. Se borran aparte,
+solo con la confirmación oficial de IMSS por correo y con respaldo previo. Ojo:
+DFIMB002826 (CECOSAMA "Valle Madero"), marcado "No", cargó un TOP el
+2026-12-07; conviene confirmar con IMSS que de verdad deja de participar.
+
+**Si falta la columna de país, los TOP de esos 22 centros ya no se reconocen
+como México por su código.** La detección de país mira la lista del formulario.
+En `top_registros` la columna `pais` siempre viene, así que hoy no afecta.
+
+**Nombres de los demás formularios.** Perú (faltan nombres), Bolivia (espera los
+nombres cortos de Renzo Vargas), Monte Fénix y Mahanaim. Para cada uno: escribir
+sus opciones como `<option value="CÓDIGO">CÓDIGO · Nombre</option>`, copiar el
+bloque y el CSS del selector desde `index_elsalvador.html` y la línea de
+`validarCentroLista()` en `enviarFormulario`, y sumarlo a `CON_NOMBRE` en
+`tests/test_selector_centros.py`.
+
+**Códigos raros en IMSS-Bienestar.** `DFIM003000` (falta la B) y `DFIBM002971`
+(BM en vez de MB) no siguen el patrón de los demás. Los dos quedaron fuera de la
+lista; sus registros están en la base con ese código tal cual.
+
 ## Del 2026-11-24 · Bolivia
 
 **El motor del Base Wide se cae con una base de cero filas.** `procesar_wide()`

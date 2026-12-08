@@ -352,6 +352,26 @@
     color: var(--rojo) !important;
     box-shadow: 0 0 0 2px rgba(220,38,38,.18) !important;
   }
+  /* ── Selector de centros con búsqueda (igual en todos los formularios) ── */
+  .selector-centro { position: relative; }
+  .selector-centro .selector-centro-nativo { display: none; }
+  .selector-centro .selector-centro-input { font-size: 16px; }
+  .selector-centro-lista {
+    position: absolute; left: 0; right: 0; top: 100%;
+    margin: 4px 0 0; padding: 4px 0; list-style: none;
+    background: #fff; border: 1.5px solid var(--azul-med, #2563a8);
+    border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.14);
+    max-height: 280px; overflow-y: auto; z-index: 60;
+  }
+  .selector-centro-lista[hidden] { display: none; }
+  .selector-centro-lista li {
+    padding: 10px 12px; cursor: pointer; font-size: .92rem; line-height: 1.3;
+    border-bottom: 1px solid #f0f2f5;
+  }
+  .selector-centro-lista li:last-child { border-bottom: none; }
+  .selector-centro-lista li .cod { font-weight: 600; color: var(--azul, #1a3a5c); }
+  .selector-centro-lista li.activo, .selector-centro-lista li:hover { background: var(--azul-claro, #dbeafe); }
+  .selector-centro-lista li.vacio { color: #6b7280; cursor: default; background: none; }
 </style>
 </head>
 <body>
@@ -378,52 +398,52 @@
           <label>Centro <span class="req">*</span></label>
           <select id="centro" required>
             <option value="">— Seleccione centro —</option>
-            <option>CET021095</option>
-            <option>CET021097</option>
-            <option>CET021098</option>
-            <option>CET038789</option>
-            <option>CET038923</option>
-            <option>CET039598</option>
-            <option>CET040095</option>
-            <option>CET042967</option>
-            <option>CET045722</option>
-            <option>CET045943</option>
-            <option>SAI000278</option>
-            <option>SAI021327</option>
-            <option>SAI001989</option>
-            <option>SAI002029</option>
-            <option>SAI001688</option>
-            <option>SAI002806</option>
-            <option>SAI020935</option>
-            <option>SAI001877</option>
-            <option>SAI000347</option>
-            <option>SAI001246</option>
-            <option>SAI001248</option>
-            <option>SAI001251</option>
-            <option>SAI001258</option>
-            <option>SAI001298</option>
-            <option>SAI002057</option>
-            <option>SAI003096</option>
-            <option>SAI000871</option>
-            <option>SAI001192</option>
-            <option>SAI002085</option>
-            <option>SAI000139</option>
-            <option>SAI000006</option>
-            <option>SAI000165</option>
-            <option>SAI001441</option>
-            <option>SAI001094</option>
-            <option>SAI001021</option>
-            <option>SAI000582</option>
-            <option>SAI002845</option>
-            <option>SAI000850</option>
-            <option>SAI000754</option>
-            <option>SAI001658</option>
-            <option>SAI001670</option>
-            <option>SAI001735</option>
-            <option>SAI001756</option>
-            <option>SAI001769</option>
-            <option>SAI001788</option>
-            <option>SAI001624</option>
+            <option value="CET021095">CET021095 · CETAD GUAYAQUIL</option>
+            <option value="CET021097">CET021097 · CETAD CARLOS DÍAZ GUERRA</option>
+            <option value="CET021098">CET021098 · CETAD PUMAMAQUI</option>
+            <option value="CET038789">CET038789 · CETAD OTAVALO</option>
+            <option value="CET038923">CET038923 · CETAD ESMERALDAS</option>
+            <option value="CET039598">CET039598 · CETAD PORTOVIEJO</option>
+            <option value="CET040095">CET040095 · CETAD PUYO</option>
+            <option value="CET042967">CET042967 · CETAD LIBERTADORES</option>
+            <option value="CET045722">CET045722 · CETAD GUALACEO</option>
+            <option value="CET045943">CET045943 · CETAD SANTA ROSA</option>
+            <option value="SAI000278">SAI000278 · CENTRO DE SALUD N. 1 (CAR)</option>
+            <option value="SAI021327">SAI021327 · CENTRO DE SALUD TIPO C LAS PALMAS</option>
+            <option value="SAI001989">SAI001989 · ABDON CALDERON</option>
+            <option value="SAI002029">SAI002029 · LORETO</option>
+            <option value="SAI001688">SAI001688 · PUERTO QUITO</option>
+            <option value="SAI002806">SAI002806 · CENTRO DE SALUD SATELITAL</option>
+            <option value="SAI020935">SAI020935 · CENTRO DE SALUD LIZARZABURU</option>
+            <option value="SAI001877">SAI001877 · CENTRO DE SALUD Nº 1 (TUN)</option>
+            <option value="SAI000347">SAI000347 · LATACUNGA</option>
+            <option value="SAI001246">SAI001246 · CS TIPO C DR. ARNALDO CALDERON COELLO</option>
+            <option value="SAI001248">SAI001248 · CHONE</option>
+            <option value="SAI001251">SAI001251 · MANTA</option>
+            <option value="SAI001258">SAI001258 · ANDRES DE VERA-24H</option>
+            <option value="SAI001298">SAI001298 · JARAMIJO</option>
+            <option value="SAI002057">SAI002057 · AUGUSTO EGAS</option>
+            <option value="SAI003096">SAI003096 · CENTRO DE SALUD SANTA CRUZ</option>
+            <option value="SAI000871">SAI000871 · MATERNO INFANTIL PEDRO CARBO</option>
+            <option value="SAI001192">SAI001192 · BUENA FE</option>
+            <option value="SAI002085">SAI002085 · SANTA ROSA</option>
+            <option value="SAI000139">SAI000139 · CENTRO DE SALUD CALUMA</option>
+            <option value="SAI000006">SAI000006 · CENTRO DE SALUD N. 1 (CUE)</option>
+            <option value="SAI000165">SAI000165 · CS N. 1 &quot;DR. VICTOR MIGUEL CRESPO OCHOA&quot;</option>
+            <option value="SAI001441">SAI001441 · CENTRO DE SALUD INNFA 24HD</option>
+            <option value="SAI001094">SAI001094 · CENTRO DE SALUD N. 2</option>
+            <option value="SAI001021">SAI001021 · CATAMAYO - 24 HD</option>
+            <option value="SAI000582">SAI000582 · PORTOVELO</option>
+            <option value="SAI002845">SAI002845 · CENTRO DE SALUD TIPO &quot;A&quot; YANTZAZA</option>
+            <option value="SAI000850">SAI000850 · DURAN</option>
+            <option value="SAI000754">SAI000754 · CENTRO DE SALUD N. 3</option>
+            <option value="SAI001658">SAI001658 · COTOCOLLAO</option>
+            <option value="SAI001670">SAI001670 · COMITE DEL PUEBLO</option>
+            <option value="SAI001735">SAI001735 · GUAMANI</option>
+            <option value="SAI001756">SAI001756 · CALDERON</option>
+            <option value="SAI001769">SAI001769 · CONOCOTO</option>
+            <option value="SAI001788">SAI001788 · HOSPITAL ALBERTO CORREA CORNEJO</option>
+            <option value="SAI001624">SAI001624 · CHIMBACALLE</option>
           </select>
         </div>
         <div class="campo">
@@ -1184,6 +1204,11 @@ function _mostrarAvisoEtapa(etapaTexto) {
 async function enviarFormulario() {
   let ok = true;
   let errMsg = [];
+  // Centro: solo uno de la lista. Ver el selector de centros al final.
+  if (typeof validarCentroLista === 'function' && !validarCentroLista()) {
+    ok = false;
+    errMsg.push('Elija el centro de la lista: búsquelo por código o por nombre.');
+  }
 
   const _etapaSel = document.getElementById('etapa');
   const _etapaVal = _etapaSel ? _etapaSel.value : '';
@@ -1374,6 +1399,177 @@ async function enviarFormulario() {
   }
   btn.disabled=false; btn.textContent='✓ Enviar registro';
 }
+</script>
+<script>
+// ── Selector de centros con búsqueda (igual en todos los formularios) ────────
+// La lista de centros vive en <select id="centro">. Cada <option> lleva el
+// código en value y, si el país mandó el nombre, el texto "CÓDIGO · Nombre".
+// Para poner nombres en otro formulario basta con escribir así sus opciones
+// y copiar este bloque y su CSS. Este bloque esconde el select y pone encima
+// un buscador por código o nombre. Solo deja elegir centros de la lista, y a
+// la base va únicamente el value del select: el código, nunca el nombre.
+// Ver DECISIONES.md, "El selector de centros guarda solo el código".
+(function () {
+  var SEP = ' · ';
+  var sel = document.getElementById('centro');
+  if (!sel) return;
+  function norm(t) {
+    t = String(t || '');
+    if (t.normalize) t = t.normalize('NFD').replace(/[̀-ͯ]/g, '');
+    return t.toUpperCase().replace(/\s+/g, ' ').trim();
+  }
+  var centros = [];
+  Array.prototype.forEach.call(sel.options, function (o) {
+    var texto = o.text.replace(/\s+/g, ' ').trim();
+    var i = texto.indexOf(SEP);
+    var codigo = (o.getAttribute('value') !== null ? o.getAttribute('value')
+                  : (i >= 0 ? texto.slice(0, i) : texto)).trim();
+    if (!codigo) return;
+    o.value = codigo;                       // nunca se envía el nombre
+    var nombre = i >= 0 ? texto.slice(i + SEP.length).trim() : '';
+    centros.push({ codigo: codigo, nombre: nombre,
+                   etiqueta: nombre ? codigo + SEP + nombre : codigo,
+                   clave: norm(codigo + ' ' + nombre) });
+  });
+
+  var caja = document.createElement('div');
+  caja.className = 'selector-centro';
+  var input = document.createElement('input');
+  input.type = 'text';
+  input.id = 'centro_buscar';
+  input.className = 'selector-centro-input';
+  input.placeholder = 'Escriba el código o el nombre del centro';
+  input.autocomplete = 'off';
+  input.setAttribute('autocapitalize', 'off');
+  input.setAttribute('spellcheck', 'false');
+  input.setAttribute('role', 'combobox');
+  input.setAttribute('aria-autocomplete', 'list');
+  input.setAttribute('aria-expanded', 'false');
+  input.setAttribute('aria-controls', 'centro_lista');
+  input.setAttribute('aria-label', 'Centro');
+  var lista = document.createElement('ul');
+  lista.id = 'centro_lista';
+  lista.className = 'selector-centro-lista';
+  lista.setAttribute('role', 'listbox');
+  lista.hidden = true;
+  sel.parentNode.insertBefore(caja, sel);
+  caja.appendChild(input);
+  caja.appendChild(lista);
+  caja.appendChild(sel);
+  sel.classList.add('selector-centro-nativo');
+  sel.tabIndex = -1;
+  sel.setAttribute('aria-hidden', 'true');
+
+  var visibles = [], activo = -1;
+
+  function elegido() {
+    for (var k = 0; k < centros.length; k++) if (centros[k].codigo === sel.value) return centros[k];
+    return null;
+  }
+  function cerrar() {
+    lista.hidden = true; activo = -1;
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+  }
+  function marcar(n) {
+    var items = lista.querySelectorAll('li[role="option"]');
+    for (var k = 0; k < items.length; k++) items[k].classList.toggle('activo', k === n);
+    activo = n;
+    if (items[n]) {
+      input.setAttribute('aria-activedescendant', items[n].id);
+      items[n].scrollIntoView({ block: 'nearest' });
+    }
+  }
+  function pintar(consulta) {
+    var palabras = norm(consulta).split(' ').filter(Boolean);
+    visibles = centros.filter(function (c) {
+      return palabras.every(function (p) { return c.clave.indexOf(p) >= 0; });
+    });
+    lista.innerHTML = '';
+    if (!visibles.length) {
+      var v = document.createElement('li');
+      v.className = 'vacio';
+      v.textContent = 'Ningún centro coincide. Revise lo escrito.';
+      lista.appendChild(v);
+    }
+    visibles.forEach(function (c, k) {
+      var li = document.createElement('li');
+      li.id = 'centro_op_' + k;
+      li.setAttribute('role', 'option');
+      var cod = document.createElement('span');
+      cod.className = 'cod';
+      cod.textContent = c.codigo;
+      li.appendChild(cod);
+      if (c.nombre) li.appendChild(document.createTextNode(SEP + c.nombre));
+      li.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      li.addEventListener('click', function () { elegir(c); });
+      lista.appendChild(li);
+    });
+    lista.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+    marcar(visibles.length ? 0 : -1);
+  }
+  function elegir(c) {
+    sel.value = c.codigo;
+    input.value = c.etiqueta;
+    input.classList.remove('error');
+    sel.classList.remove('error');
+    cerrar();
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  // Lo escrito vale solo si es exactamente un código o una etiqueta de la lista.
+  function exacto(texto) {
+    var t = norm(texto);
+    for (var k = 0; k < centros.length; k++) {
+      if (norm(centros[k].codigo) === t || norm(centros[k].etiqueta) === t) return centros[k];
+    }
+    return null;
+  }
+
+  input.addEventListener('focus', function () {
+    pintar(elegido() ? '' : input.value);
+    if (elegido()) input.select();
+  });
+  input.addEventListener('input', function () {
+    sel.value = '';                         // el texto libre no es un centro
+    pintar(input.value);
+  });
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (lista.hidden) { pintar(input.value); return; }
+      if (!visibles.length) return;
+      var n = activo + (e.key === 'ArrowDown' ? 1 : -1);
+      marcar((n + visibles.length) % visibles.length);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (!lista.hidden && visibles[activo]) elegir(visibles[activo]);
+    } else if (e.key === 'Escape') {
+      cerrar();
+      var c = elegido();
+      if (c) input.value = c.etiqueta;
+    }
+  });
+  input.addEventListener('blur', function () {
+    cerrar();
+    var c = elegido() || exacto(input.value);
+    if (c) { elegir(c); return; }
+    sel.value = '';
+    if (input.value.trim()) input.classList.add('error');
+  });
+  if (sel.form) sel.form.addEventListener('reset', function () {
+    setTimeout(function () { input.value = ''; input.classList.remove('error'); cerrar(); }, 0);
+  });
+
+  // La usa enviarFormulario: el centro tiene que ser uno de la lista.
+  window.validarCentroLista = function () {
+    var c = elegido();
+    if (c) { input.value = c.etiqueta; input.classList.remove('error'); return true; }
+    sel.value = '';
+    input.classList.add('error');
+    return false;
+  };
+})();
 </script>
 </body>
 </html>
