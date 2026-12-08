@@ -30,6 +30,30 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
   diciembre a las 22:03, lanzado por la propia tarea: 30 tablas, 16.155 filas,
   `top_registros` con 2615, igual al conteo de la base en ese momento.
 
+## 2026-11-24
+
+- Bolivia, país nuevo. Formulario `index_bolivia.html`, copia de `index.html`
+  (Perú, TOP versión 2): título "TOP Bolivia", guarda `pais:'Bolivia'`, los diez
+  centros TJ1PP126, CH1PP126, LP1PP126 a LP4PP126, SC1PP126, SC2PP126, CBA1PP126
+  y CBA2PP126, y los rótulos Hurto (sin violencia), Robo (con violencia), Riña y
+  Días asistidos al Colegio, Instituto, Universidad o Centro de capacitación.
+  Mismas sustancias y campos que Perú. `app.py`: Bolivia en `PAISES_CONFIG`,
+  `PAISES_ACTIVOS`, `SECRET_KEY_MAP` (`PASSWORD_BOLIVIA`), `PAISES_CON_CLAVES` y
+  `PAISES_CORRECCION`. `pipeline/panel/correccion.py` y
+  `pipeline/panel/gestion_claves.py`: Bolivia en `FORMULARIO_POR_PAIS`.
+  `pipeline/validacion_top.py`: Bolivia en `CATEGORIAS_POR_PAIS`.
+- `detectar_pais` sin columna de país mira los códigos de centro contra la lista
+  de cada formulario (`FORMULARIO_POR_PAIS` y `centros_por_pais` nuevos en
+  `pipeline/validacion_top.py`). La pasta base sola ya no devuelve Perú sino
+  None, porque también es de Bolivia. Ver DECISIONES.md, "La pasta base sola no
+  dice el país".
+- Pestaña Reportes: con cero registros avisa "Aún no hay registros para <país>
+  en la base" en vez de mostrar solo "0 registros cargados".
+- Pruebas nuevas en `tests/test_bolivia.py`: el formulario, la detección de país
+  y el perfil Bolivia con cero registros (login, panel, Reportes, Corrección y
+  Claves de centros sin errores). Bolivia se suma a `tests/test_formularios.py`
+  y a `tests/test_reportes.py`.
+
 ## 2026-11-17
 
 - Formularios TOP versión 2, en los siete (`index.html`, `index_ecuador.html`,

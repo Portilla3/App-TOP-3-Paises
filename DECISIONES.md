@@ -927,6 +927,22 @@ una versión lo quite, la app no arranca. Decidido por Rodrigo el 2026-11-01.
 
 *2026-11-01*
 
+### La pasta base sola no dice el país
+**Regla.** El país de un conjunto de registros sale de la columna de país. Si no
+está, sale de los códigos de centro, comparados con la lista del formulario de
+cada país. Si tampoco están, las sustancias sirven solo cuando son exclusivas de
+un formulario (heroína, crack, metanfetamina). La pasta base sola deja el país
+como desconocido y se muestran todas las categorías. Pruebas en
+`tests/test_bolivia.py`.
+
+**Fundamento.** Bolivia usa el mismo formulario de sustancias que Perú. Antes,
+un archivo sin columna de país y con pasta base se declaraba Perú, y los datos
+de Bolivia habrían salido con las etiquetas y la portada de Perú. Un país
+desconocido no recorta nada; un país equivocado sí. Pedido por Rodrigo al sumar
+Bolivia.
+
+*2026-11-24*
+
 ---
 
 ## Reglas de mantenimiento

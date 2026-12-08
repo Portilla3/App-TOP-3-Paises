@@ -6,6 +6,20 @@ sí; el orden es de aparición.
 
 ---
 
+## Del 2026-11-24 · Bolivia
+
+**El motor del Base Wide se cae con una base de cero filas.** `procesar_wide()`
+con un Excel sin registros termina en `AttributeError: Can only use .dt accessor
+with datetimelike values`, un error técnico y no un aviso en castellano. Hoy no
+se llega desde la app: con cero registros la pestaña Reportes no ofrece generar
+nada. Si alguna vez se permite subir un Excel propio vacío, aparecería. Vale para
+todos los países, no solo Bolivia.
+
+**Falta crear la clave de administrador de Bolivia en `pais_admin`.** Sin esa
+fila nadie puede usar "Claves de centros" para Bolivia. Se crea cuando Bolivia
+vaya a dar acceso a sus centros, con la consulta de `sql/admin_claves_centros.sql`
+y solo `'Bolivia'` en la lista.
+
 ## Del 2026-10-18 · credenciales y login
 
 **Resuelto el 2026-10-19 · las cinco claves de plataforma del Grupo 4 de Perú.**

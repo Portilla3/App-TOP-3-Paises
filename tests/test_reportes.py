@@ -30,7 +30,7 @@ from pipeline.runner import OUTPUTS, es_falta_de_datos, run_script  # noqa: E402
 from pipeline.validacion_top import CATEGORIAS_POR_PAIS  # noqa: E402
 from pipeline.wide_top import procesar_wide  # noqa: E402
 
-PAISES = ['Perú', 'Ecuador', 'El Salvador', 'México']
+PAISES = ['Perú', 'Ecuador', 'El Salvador', 'México', 'Bolivia']
 REPORTES = list(OUTPUTS)
 
 
