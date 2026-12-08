@@ -6,6 +6,30 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 ---
 
+## 2026-12-07
+
+- Respaldo semanal automático de la base, fuera del repositorio (el script y su
+  configuración viven en `%USERPROFILE%\.qalat_respaldo` del PC de Rodrigo, no
+  en GitHub). Ahora se conecta a Postgres con el usuario `respaldo_lectura`
+  (sesión en solo lectura, `default_transaction_read_only=on`) en vez de la
+  clave secreta de la API, por el pooler de Supabase `aws-1-us-east-1` (en
+  `aws-0` el usuario no existe), porque la conexión directa es solo IPv6 y no
+  responde desde ese PC. Baja en una sola transacción todas las tablas de
+  `public` que ese usuario puede leer, en consultas de 1000 filas, y compara el
+  conteo de cada una antes de guardar. El pooler cortaba la conexión a mitad de
+  `top_registros_backup` (18 MB) cuando se pedía de una vez; si igual hay un
+  corte, reintenta hasta 3 veces. Deja un `.xlsx` y un `.json.gz` con fecha en
+  `C:\Users\porti\Respaldos QALAT`, carpeta local fuera del repositorio y fuera
+  de OneDrive (no se sincroniza con ninguna nube), conserva 12 y anota cada
+  ejecución en `respaldo_log.txt`. Quedan fuera, por falta de permiso a
+  propósito: `centro_credenciales`, `pais_admin` y
+  `backup_credenciales_grupo4_20261019`. Tarea de Windows "Respaldo QALAT
+  semanal", lunes 10:00, solo con la sesión de Windows iniciada. Entre el 23 de
+  noviembre y el 7 de diciembre corrió tres veces y falló las tres por falta de
+  clave: no hubo respaldos en ese período. Primer respaldo completo el 7 de
+  diciembre a las 22:03, lanzado por la propia tarea: 30 tablas, 16.155 filas,
+  `top_registros` con 2615, igual al conteo de la base en ese momento.
+
 ## 2026-11-24
 
 - Bolivia, país nuevo. Formulario `index_bolivia.html`, copia de `index.html`
