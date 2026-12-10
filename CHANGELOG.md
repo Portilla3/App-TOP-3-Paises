@@ -6,6 +6,17 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 ---
 
+## 2026-12-10
+
+- Bolivia con el selector de centros con nombre: `index_bolivia.html` muestra
+  "CÓDIGO · Nombre" con los nombres cortos que confirmó Bolivia (correo de Renzo
+  Vargas, 9-dic-2026) y deja buscar por código o nombre. A la base sigue
+  llegando solo el código. CSS, bloque de JavaScript y validación al enviar
+  copiados sin cambios de `index_honduras.html`. Mismos diez centros. Bolivia
+  se suma a `CON_NOMBRE` en `tests/test_selector_centros.py`, con una prueba de
+  los diez nombres. Revisado en el navegador: la búsqueda sin tildes encuentra
+  el centro, al elegir queda solo el código y el texto libre bloquea el envío.
+
 ## 2026-12-08
 
 - Honduras, país nuevo. Formulario `index_honduras.html`, copia de

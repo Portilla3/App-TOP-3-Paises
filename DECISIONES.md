@@ -539,10 +539,11 @@ corrección) lee la lista del formulario y toma el `value`, así que sigue viend
 solo códigos.
 
 **Desde.** Ecuador, México CIJ, México IMSS-Bienestar y El Salvador, el
-2026-12-08, con los nombres que mandó cada país. Los demás formularios siguen
+2026-12-08, con los nombres que mandó cada país. Bolivia desde el 2026-12-10,
+con los nombres cortos que confirmó el 9-dic-2026. Los demás formularios siguen
 con solo el código hasta que lleguen sus nombres.
 
-**Dónde vive.** Los cuatro formularios. Sus pruebas, en
+**Dónde vive.** Los formularios de la lista `CON_NOMBRE`. Sus pruebas, en
 `tests/test_selector_centros.py`.
 
 *2026-12-08*

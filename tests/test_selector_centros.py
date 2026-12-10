@@ -21,7 +21,7 @@ from pipeline.validacion_top import FORMULARIO_POR_PAIS, centros_por_pais  # noq
 
 SEP = ' · '
 CON_NOMBRE = ['index_ecuador.html', 'index_mexicocij.html', 'index_mexico.html',
-              'index_elsalvador.html', 'index_honduras.html']
+              'index_elsalvador.html', 'index_honduras.html', 'index_bolivia.html']
 TODOS = list(FORMULARIO_POR_PAIS.values())
 
 # DFIMB002826 (Valle Madero) estaba marcado "No" en la planilla, pero IMSS
@@ -174,3 +174,22 @@ def test_ecuador_con_la_correccion_de_belen_estrella():
     assert textos['SAI001788'] == 'SAI001788 · HOSPITAL ALBERTO CORREA CORNEJO'
     assert len(textos) == 46
     assert len(_opciones('index_mexicocij.html')) == 21
+
+
+# Nombres cortos confirmados por Bolivia (correo de Renzo Vargas, 9-dic-2026).
+BOLIVIA = [
+    ('TJ1PP126', 'INTRAID Tarija'),
+    ('CH1PP126', 'INP Gregorio Pacheco'),
+    ('LP1PP126', 'San Juan de Dios La Paz'),
+    ('LP2PP126', 'Hospital de Clínicas La Paz'),
+    ('LP3PP126', 'CBS VIDA La Paz'),
+    ('LP4PP126', 'UDISAM SEDES La Paz'),
+    ('SC1PP126', 'Centro Municipal Rehab. Santa Cruz'),
+    ('SC2PP126', 'Centro de Rehabilitación Canaán'),
+    ('CBA1PP126', 'San Juan de Dios Cochabamba'),
+    ('CBA2PP126', 'Hospital Clínico Viedma'),
+]
+
+
+def test_bolivia_con_los_nombres_que_confirmo():
+    assert [_codigo_y_nombre(v, t) for v, t in _opciones('index_bolivia.html')] == BOLIVIA
