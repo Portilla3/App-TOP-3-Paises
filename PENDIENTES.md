@@ -31,8 +31,8 @@ participando, aunque la planilla lo marcaba "No", y queda en el formulario.
 como México por su código.** La detección de país mira la lista del formulario.
 En `top_registros` la columna `pais` siempre viene, así que hoy no afecta.
 
-**Nombres de los demás formularios.** Perú (faltan nombres), Bolivia (espera los
-nombres cortos de Renzo Vargas), Monte Fénix y Mahanaim. Para cada uno: escribir
+**Nombres de los demás formularios.** Perú (faltan nombres), Monte Fénix y
+Mahanaim. Bolivia quedó con nombres el 2026-12-10. Para cada uno: escribir
 sus opciones como `<option value="CÓDIGO">CÓDIGO · Nombre</option>`, copiar el
 bloque y el CSS del selector desde `index_elsalvador.html` y la línea de
 `validarCentroLista()` en `enviarFormulario`, y sumarlo a `CON_NOMBRE` en
