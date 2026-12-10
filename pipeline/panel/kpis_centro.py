@@ -20,6 +20,7 @@ from pipeline.panel import dias_consumo as panel_dias_consumo
 from pipeline.panel import transgresion as panel_transgresion
 from pipeline.panel import salud as panel_salud
 from pipeline.validacion_top import normalizar_sexo_valor, lineas_base
+from pipeline.panel import fuera_linea_base as panel_fuera_lb
 
 
 def _kpi_card(col, label, valor, sub=None, tono=''):
@@ -37,9 +38,10 @@ def _calcular_kpis(d, hoy=None):
     """
     Números de las tarjetas del centro, sin Streamlit.
 
-    Pacientes ingresados e ingresos del mes salen de `lineas_base()`, igual que
-    los gráficos del perfil al ingreso de la misma pantalla: un episodio por cada
-    TOP de ingreso, y si el ingreso se cargó dos veces cuenta una sola.
+    Pacientes ingresados e ingresos del mes salen de `lineas_base()` sin la
+    regla de 30 días: un episodio por cada TOP de ingreso registrado, también
+    los tardíos, y si el ingreso se cargó dos veces cuenta una sola. Miden
+    actividad de carga; los gráficos de la misma pantalla usan la línea base.
 
     La aplicación del TOP de seguimiento sale de `continuidad_por_centro()`,
     que identifica el segundo TOP en `seguimiento_core`.
@@ -51,7 +53,9 @@ def _calcular_kpis(d, hoy=None):
         return out
     out['total_registros'] = int(len(d))
 
-    base = lineas_base(d)
+    # Actividad de carga, no línea base: cuenta también los ingresos tardíos
+    # (DECISIONES.md, 2026-12-10). Los gráficos siguen solo con línea base.
+    base = lineas_base(d, regla_30_dias=False)
     out['pacientes_ingresados'] = int(len(base))
     if not base.empty and 'fecha_entrevista' in base.columns:
         f = pd.to_datetime(base['fecha_entrevista'], errors='coerce')
@@ -147,6 +151,8 @@ def render(df, centro, pais=None, df_pais=None):
         '</div>',
         unsafe_allow_html=True
     )
+    # Regla de 30 días: los ingresos que no entran se avisan aquí, con su motivo.
+    panel_fuera_lb.render(d)
 
     st.markdown('<div class="panel-fila-1">', unsafe_allow_html=True)
     col_sexo, col_edad = st.columns(2, gap='small')

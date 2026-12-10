@@ -154,7 +154,7 @@ def render(df, pais, centro_id=None):
 
         # Sección 1: total TOP (primero — da visión global)
         _render_seccion(
-            '🟣 Por total de registros TOP', 'todas las fases · ingreso + en tratamiento + egreso + seguimiento',
+            '🟣 Por total de registros TOP', 'todas las fases · ingreso + revisión durante el tratamiento + egreso + después del egreso',
             ranking_tot, 'n_total', 'Total TOP',
             _grafico_total, centro_id, 'rk_tot'
         )

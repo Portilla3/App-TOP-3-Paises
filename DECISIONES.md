@@ -472,6 +472,32 @@ la línea base como cualquier otro ingreso.
 
 *2026-11-17*
 
+**Cómo se aplica (2026-12-10).** Más de 30 días entre la fecha de ingreso y la
+entrevista: fuera. Exactamente 30: dentro. Sin fecha de ingreso: dentro, como
+antes, porque la regla no se puede aplicar. Fecha de ingreso ilegible o
+posterior a la entrevista: fuera, con el motivo "Fecha de ingreso inválida". El
+TOP excluido sigue abriendo su episodio, así que el TOP siguiente no pasa a ser
+línea base y el episodio entero sale de la caracterización y del análisis de
+cambio. Se lista en la hoja "Ingresos fuera de línea base" de la Base Wide, que
+es distinta de "TOP sin ingreso": allá no hay ingreso, acá hay un ingreso
+tardío. El panel lo avisa bajo "Perfil de pacientes al ingreso". La regla vive en
+`pipeline/validacion_top.py` (`motivo_fuera_linea_base()`, usada por
+`lineas_base()` y `procesar_wide()`); las pruebas están en `tests/test_top_v2.py`.
+Decidido por Rodrigo el 2026-12-10. Al aplicarla había 10 ingresos con más de
+30 días y 1 con fecha inválida; ninguno tenía un TOP posterior.
+
+**Las tarjetas de actividad cuentan todos los ingresos (2026-12-10).** Las
+tarjetas "Pacientes ingresados" (panel del país y del centro) e "Ingresos del
+mes" (panel del centro) miden actividad de carga, no línea base: cuentan todos
+los TOP de ingreso registrados, uno por episodio, incluidos los tardíos y los de
+fecha de ingreso inválida. Los gráficos del perfil al ingreso, la Base Wide y
+los reportes siguen solo con línea base. Por eso la tarjeta puede mostrar más
+pacientes que los gráficos, y el aviso desplegable del panel lo explica. En el
+código: `lineas_base(df, regla_30_dias=False)` en `metricas.py` y
+`kpis_centro.py`. Fundamento: un centro que cargó un ingreso tiene que verlo
+contado en su actividad, aunque ese TOP no sirva para describir cómo llegó la
+persona. Decidido por Rodrigo el 2026-12-10; pruebas en `tests/test_top_v2.py`.
+
 ### El campo sexo usa H/M/O en los cuatro países
 **Regla.** `H` es hombre, `M` es mujer, `O` es otro. Los quince formularios
 escriben esa convención y la base está homologada.

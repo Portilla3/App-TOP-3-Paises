@@ -8,6 +8,39 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 ## 2026-12-10
 
+- Tarjetas de actividad: "Pacientes ingresados" (`metricas.py`,
+  `kpis_centro.py`) e "Ingresos del mes" (`kpis_centro.py`) cuentan todos los
+  ingresos registrados, incluidos los tardíos, con
+  `lineas_base(..., regla_30_dias=False)`. Los gráficos siguen con línea base. El
+  aviso de `pipeline/panel/fuera_linea_base.py` explica la diferencia. 5 pruebas
+  nuevas en `tests/test_top_v2.py`.
+
+- TOP versión 2 en los reportes, parte 2: regla de 30 días. Funciones nuevas en
+  `pipeline/validacion_top.py`: `motivo_fuera_linea_base()` (más de 30 días o
+  fecha de ingreso inválida; sin fecha de ingreso no se aplica),
+  `ingresos_fuera_de_linea_base()` y `etiqueta_etapa()`. `lineas_base()` deja
+  fuera esos ingresos, así que el panel los excluye del perfil al ingreso. `procesar_wide()` saca el episodio entero de la
+  Base Wide y lo lista en una octava hoja, "Ingresos fuera de línea base", con
+  su motivo y los otros TOP del episodio; `stats` suma `N_fuera_linea_base`.
+  Aviso desplegable nuevo (`pipeline/panel/fuera_linea_base.py`) en el panel
+  del país y del centro. `columna_fecha_ingreso()` pasa de `wide_top.py` a
+  `validacion_top.py`. Nombres de las etapas de la versión 2 también en la
+  tarjeta de `metricas.py`, el subtítulo de `ranking.py` y la columna "Etapa
+  registrada" de "TOP sin ingreso". `tests/test_reportes.py` ajustado a la hoja
+  nueva y al texto nuevo de la etapa; 11 pruebas nuevas en `tests/test_top_v2.py`.
+
+- TOP versión 2 en los reportes, parte 1 (no cambia ningún indicador).
+  `RENAME_MAP` de `app.py` etiqueta `fecha_ingreso` como "Fecha de ingreso",
+  así que la Base Wide muestra "Fecha de ingreso_TOP1" y "_TOP2". Columna nueva
+  "Días desde el ingreso_TOP1" y "_TOP2" al lado de cada fecha de ingreso
+  (`agregar_dias_desde_ingreso()` en `pipeline/wide_top.py`): fecha de
+  entrevista menos la fecha de ingreso del episodio, que es la del TOP1 porque
+  solo el TOP de ingreso la pide. Vacía si esa fecha falta o no se entiende;
+  no se rellena. `pipeline/panel/avance_centros.py` muestra las etapas con los
+  nombres de la versión 2: "Ingreso (inicio del tratamiento)", "Revisión
+  durante el tratamiento", "Egreso (alta o término)" y "Después del egreso".
+  Pruebas en `tests/test_top_v2.py`.
+
 - Bolivia con el selector de centros con nombre: `index_bolivia.html` muestra
   "CÓDIGO · Nombre" con los nombres cortos que confirmó Bolivia (correo de Renzo
   Vargas, 9-dic-2026) y deja buscar por código o nombre. A la base sigue

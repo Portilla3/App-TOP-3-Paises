@@ -172,7 +172,8 @@ def test_la_hoja_top_sin_ingreso_lista_el_top_que_queda_fuera():
     assert [f['N.º de registro'] for f in res['sin_ingreso']] == [999]
     ws = _hoja(res, 'TOP sin ingreso')
     filas = [r for r in ws.iter_rows(min_row=4, values_only=True) if any(v is not None for v in r)]
-    assert filas == [(centro, 'ZZZZ01011990', '16-10-2026', 'Egreso', 999)]
+    # Texto de la versión 2 del TOP; en la base sigue guardado como 'egreso'.
+    assert filas == [(centro, 'ZZZZ01011990', '16-10-2026', 'Egreso (alta o término)', 999)]
     assert '1 registro fuera' in ws['A1'].value
 
 
@@ -182,7 +183,8 @@ def test_la_hoja_es_la_septima_y_no_cambia_la_base_wide():
     from openpyxl import load_workbook
     hojas = load_workbook(io.BytesIO(con['excel_bytes'].getvalue())).sheetnames
     assert hojas == ['Base Wide', 'Resumen', 'Alertas', 'Calidad de Datos',
-                     'Por Centro', 'Pendientes TOP2', 'TOP sin ingreso']
+                     'Por Centro', 'Pendientes TOP2', 'TOP sin ingreso',
+                     'Ingresos fuera de línea base']
     assert len(con['wide']) == len(sin['wide'])
     assert con['stats']['N_total'] == sin['stats']['N_total']
 

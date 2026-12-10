@@ -249,13 +249,36 @@ El clasificador actual los resuelve bien y el texto original está en
 
 **TOP versión 2: lo que falta después de los formularios.** *2026-11-17.* Los
 formularios ya piden la fecha de ingreso (DECISIONES.md, "TOP versión 2"). Queda:
-- Base Wide y reportes con la fecha de ingreso. Hoy la Base Wide la arrastra
-  como `fecha_ingreso_TOP1` y `fecha_ingreso_TOP2`, sin etiqueta en
-  `RENAME_MAP` de `app.py`.
-- Días desde el ingreso: entre la fecha de ingreso y la entrevista de cada TOP.
-- Regla de 30 días en la plataforma y el análisis.
-- Nombres nuevos de las etapas en `pipeline/panel/avance_centros.py`, que sigue
-  mostrando "En tratamiento" y "Seguimiento".
+- ~~Base Wide con la fecha de ingreso etiquetada.~~ Hecho el 2026-12-10.
+- ~~Días desde el ingreso en la Base Wide.~~ Hecho el 2026-12-10. El TOP2 se
+  mide desde la fecha de ingreso del episodio (la del TOP1).
+- ~~Nombres nuevos de las etapas en `avance_centros.py`.~~ Hecho el 2026-12-10.
+- ~~Regla de 30 días en la plataforma y el análisis.~~ Hecho el 2026-12-10,
+  aprobado por Rodrigo ese día. Ver DECISIONES.md.
+- ~~Nombres viejos de etapas en `metricas.py`, `ranking.py` y la columna
+  "Etapa registrada" de "TOP sin ingreso".~~ Hecho el 2026-12-10.
+- Dos fechas de ingreso con error de digitación (2026-12-10): registro 3073 de
+  El Salvador (SJA) con año 20226 y registro 3067 de Ecuador (SAI000165) con
+  ingreso en 2010. Los dos quedan fuera de la línea base con su motivo.
+  Confirmar con los países para que los corrijan.
+- ~~Decidir si "Pacientes ingresados" e "Ingresos del mes" cuentan los
+  ingresos tardíos.~~ Decidido el 2026-12-10: sí, miden actividad de carga.
+  Ver DECISIONES.md.
+
+**Falla del formulario: la fecha de ingreso con año de cinco cifras pasa la
+validación.** *2026-12-10.* Los nueve formularios comparan la fecha de ingreso
+con la de entrevista como texto (`fechaIngresoEl.value > fechaEntrevista...`).
+Entre fechas `AAAA-MM-DD` eso funciona, pero el campo de fecha del navegador
+acepta años de más de cuatro cifras, y "20226-12-09" queda antes que
+"2026-12-09" letra por letra ("2022…" contra "2026…"). Por eso el registro 3073
+de El Salvador se guardó con fecha de ingreso 20226-12-09. El campo tampoco
+tiene `min` ni `max`. La corrección dentro de la app tiene el mismo hueco por
+otro lado: `validar()` de `pipeline/panel/correccion.py` corta la fecha a diez
+caracteres, no la entiende y se salta la comparación. Arreglo propuesto:
+comparar fechas como fechas, exigir año de cuatro cifras y poner `max` con la
+fecha de hoy. No se arregló en la rama `feat/top-v2-reportes`, por decisión de
+Rodrigo: va en una rama propia, otro día. El análisis ya lo cubre: esas fechas quedan como "Fecha de ingreso
+inválida".
 
 **Resuelto el 2026-11-01 · corrección de registros dentro de la app.** Ver
 DECISIONES.md, "Los registros se corrigen dentro de la app, con bitácora". Los
@@ -313,6 +336,16 @@ son dos o tres casos, pero el criterio está desalineado. *2026-09-02*
 **El panel y los reportes cuentan pacientes distintos: 127 de diferencia.**
 Medido el 2026-09-02 sobre los 1.475 registros. El panel cuenta 1.199 y los
 reportes 1.326.
+
+> **Actualizado el 2026-12-10: esta entrada ya no describe el código.**
+> `procesar_wide()` no toma el registro más antiguo como TOP1: arma episodios
+> con `construir_episodios()` de `pipeline/validacion_top.py`, y el TOP1 de cada
+> episodio es su TOP de ingreso. Los TOP sin un ingreso antes van a la hoja "TOP
+> sin ingreso" (DECISIONES.md, 2026-10-30). El panel usa la misma función a
+> través de `lineas_base()`, así que los dos cuentan la misma población. La
+> "decisión pendiente" de abajo se cerró a favor del criterio del panel:
+> DECISIONES.md, "La línea base es el TOP con etapa de ingreso, y solo ese"
+> (2026-09-02). El resto se conserva como historia.
 
 La causa: el panel filtra `etapa == 'ingreso'` comparando texto exacto, mientras
 `procesar_wide()` toma el registro más antiguo de cada paciente como su TOP1,
