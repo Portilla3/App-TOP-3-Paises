@@ -26,6 +26,9 @@ _MES_ES = {'ene':'Jan','feb':'Feb','mar':'Mar','abr':'Apr','may':'May','jun':'Ju
            'nov':'Nov','dic':'Dec'}
 _EXCEL_ORIGEN = pd.Timestamp('1899-12-30')
 
+from pipeline.validacion_top import (columna_fecha_ingreso, ingresos_fuera_de_linea_base,
+                                     motivos_fuera_linea_base, es_etapa_ingreso,
+                                     etiqueta_etapa)
 from pipeline.validacion_top import construir_episodios, quedarse_con_ultima_version, fecha_nacimiento_valida, dias_validos_semana, dias_validos_mes
 
 _SUST_KEYS_NORM = [_norm_str(x) for x in [
@@ -121,9 +124,8 @@ def _filas_sin_ingreso(fuera, col_codigo, col_centro, col_fecha, col_etapa):
     filas = []
     for _, r in fuera.iterrows():
         fecha = pd.to_datetime(r[col_fecha], errors='coerce')
-        etapa = r[col_etapa]
-        etapa = '(sin etapa)' if pd.isna(etapa) or not str(etapa).strip() \
-            else str(etapa).strip().replace('_', ' ').capitalize()
+        # Texto de la versión 2 del TOP; el valor guardado no cambia.
+        etapa = etiqueta_etapa(r[col_etapa])
         ident = r[col_id] if col_id else None
         filas.append({
             'Centro': str(r[col_centro]).strip(),
@@ -140,12 +142,6 @@ def _filas_sin_ingreso(fuera, col_codigo, col_centro, col_fecha, col_etapa):
 
 
 COL_DIAS_INGRESO = 'Días desde el ingreso'
-
-
-def columna_fecha_ingreso(columnas):
-    """La columna de fecha de ingreso, con su nombre de Supabase o el de RENAME_MAP."""
-    return next((c for c in columnas
-                 if _norm_str(c).strip() in ('fecha_ingreso', 'fecha de ingreso')), None)
 
 
 def agregar_dias_desde_ingreso(wide, columnas_largas, col_fecha):
@@ -336,6 +332,7 @@ def procesar_wide(input_path: str,
     # de pacientes que ya estaban en tratamiento cuando el centro adoptó el
     # instrumento, y no describen cómo llegó esa persona. Ver DECISIONES.md.
     sin_ingreso = []
+    fuera_lb = []
     if COL_ETAPA and COL_CENTRO:
         df_wide = construir_episodios(df_wide, COL_CODIGO, COL_CENTRO,
                                       COL_FECHA, COL_ETAPA)
@@ -348,6 +345,21 @@ def procesar_wide(input_path: str,
         if _n_fuera:
             logs.append(f'✓ {_n_fuera} registros sin TOP de ingreso quedan fuera '
                         f'de la caracterización')
+        # Regla de 30 días (TOP versión 2). El ingreso tardío o con fecha
+        # inválida no es línea base, y su episodio entero sale de la Base Wide:
+        # el TOP siguiente no pasa a ser línea base, y sin línea base no hay
+        # comparación. Se lista en la hoja "Ingresos fuera de línea base".
+        _es_ing = df_wide[COL_ETAPA].apply(es_etapa_ingreso)
+        _motivos = motivos_fuera_linea_base(df_wide[_es_ing], COL_FECHA)
+        _ep_fuera = set(df_wide.loc[_motivos[_motivos.notna()].index, '_episodio'])
+        if _ep_fuera:
+            _en_fuera = df_wide['_episodio'].isin(_ep_fuera)
+            fuera_lb = ingresos_fuera_de_linea_base(
+                df_wide[_en_fuera], COL_CODIGO, COL_CENTRO, COL_FECHA, COL_ETAPA
+            ).to_dict('records')
+            df_wide = df_wide[~_en_fuera].reset_index(drop=True)
+            logs.append(f'✓ {len(fuera_lb)} TOP de ingreso fuera de la línea base '
+                        f'(regla de 30 días o fecha de ingreso inválida)')
         CLAVE = '_episodio'
     else:
         # Sin columna de etapa o de centro no se pueden armar episodios; se cae
@@ -486,8 +498,8 @@ def procesar_wide(input_path: str,
         N_total=N_total, N_top2=N_top2, N_solo1=N_solo1,
         N_alertas=len(alertas), N_dupes=N_dupes,
         _n_rojo=_n_rojo, _n_naranja=_n_naranja, _n_verde=_n_verde,
-        periodo=periodo, sin_ingreso=sin_ingreso)
-    logs.append("✓ Excel generado con 7 hojas")
+        periodo=periodo, sin_ingreso=sin_ingreso, fuera_lb=fuera_lb)
+    logs.append("✓ Excel generado con 8 hojas")
 
     # ── Estadísticas sustancia ─────────────────────────────────────────────────
     col_sust_top1 = next((c for c in wide.columns
@@ -564,6 +576,7 @@ def procesar_wide(input_path: str,
             'N_alertas': len(alertas),
             'N_dupes':   N_dupes,
             'N_sin_ingreso': len(sin_ingreso),
+            'N_fuera_linea_base': len(fuera_lb),
             'n_rojo':    _n_rojo,
             'n_naranja': _n_naranja,
             'n_verde':   _n_verde,
@@ -574,6 +587,7 @@ def procesar_wide(input_path: str,
         'alertas':      alertas,
         'dupes':        dupes_data,
         'sin_ingreso':  sin_ingreso,
+        'fuera_linea_base': fuera_lb,
         'periodo':      periodo,
         'excel_bytes':  excel_bytes,
         'logs':         logs,
@@ -582,8 +596,9 @@ def procesar_wide(input_path: str,
 
 def _generar_excel(wide, alertas, dupes, COL_CODIGO, COL_CENTRO,
                    _col_fecha_top1, N_total, N_top2, N_solo1, N_alertas,
-                   N_dupes, _n_rojo, _n_naranja, _n_verde, periodo, sin_ingreso=None):
-    """Genera el Excel con 7 hojas y retorna BytesIO."""
+                   N_dupes, _n_rojo, _n_naranja, _n_verde, periodo, sin_ingreso=None,
+                   fuera_lb=None):
+    """Genera el Excel con 8 hojas y retorna BytesIO."""
     from openpyxl import Workbook
     from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
     import pandas as pd
@@ -858,6 +873,60 @@ def _generar_excel(wide, alertas, dupes, COL_CODIGO, COL_CENTRO,
         wsi['A4'].value = '✅ Todos los TOP tienen un TOP de ingreso antes'
     for col_letter, w in zip('ABCDE', [22, 26, 16, 20, 16]):
         wsi.column_dimensions[col_letter].width = w
+
+    # ── Hoja 8: Ingresos fuera de línea base ──────────────────────────────────
+    # TOP de ingreso que sí existen, pero no sirven como línea base: más de 30
+    # días entre la fecha de ingreso y la entrevista, o fecha de ingreso
+    # inválida. Es un caso distinto de "TOP sin ingreso", donde no hay ingreso.
+    # Su episodio entero queda fuera de las otras hojas. Ver DECISIONES.md,
+    # "Ingreso es el primer TOP de este tratamiento, y la regla de 30 días
+    # decide la línea base".
+    fuera_lb = fuera_lb or []
+    _cols_lb = ['Centro', 'Código del paciente', 'Fecha de entrevista',
+                'Fecha de ingreso', 'Días desde el ingreso', 'Motivo',
+                'Otros TOP del episodio', 'N.º de registro']
+    _ult = _col_letter(len(_cols_lb))
+    wlb = wb.create_sheet('Ingresos fuera de línea base')
+    wlb.sheet_view.showGridLines = False
+    wlb.merge_cells(f'A1:{_ult}1')
+    c = wlb['A1']
+    _n_lb = len(fuera_lb)
+    c.value = (f'INGRESOS FUERA DE LÍNEA BASE  ·  {_n_lb} TOP de ingreso '
+               f'{"no entra" if _n_lb == 1 else "no entran"} en la Base Wide')
+    c.font = Font(bold=True, size=11, color=C_WHITE, name='Arial')
+    c.fill = PatternFill('solid', start_color='C00000' if fuera_lb else '538135')
+    c.alignment = Alignment(horizontal='center', vertical='center')
+    wlb.row_dimensions[1].height = 24
+    wlb.merge_cells(f'A2:{_ult}2')
+    c = wlb['A2']
+    c.value = ('Estos TOP de ingreso quedaron registrados, pero no sirven como línea base: '
+               'pasaron más de 30 días entre la fecha de ingreso y la entrevista, o la fecha '
+               'de ingreso no es válida. Tampoco entran los TOP siguientes del mismo episodio. '
+               'Si la fecha de ingreso está mal escrita, corríjala y el TOP entrará en la '
+               'próxima descarga.')
+    c.font = Font(size=9, italic=True, color='444444', name='Arial')
+    c.alignment = Alignment(wrap_text=True, vertical='center')
+    wlb.row_dimensions[2].height = 48
+    if fuera_lb:
+        for ci, col in enumerate(_cols_lb, 1):
+            c = wlb.cell(3, ci); c.value = col
+            c.font = Font(bold=True, size=9, color=C_WHITE, name='Arial')
+            c.fill = PatternFill('solid', start_color=C_DARK)
+            c.alignment = Alignment(wrap_text=True, vertical='center')
+            c.border = bd()
+        for ri, fila in enumerate(fuera_lb, 4):
+            for ci, col in enumerate(_cols_lb, 1):
+                c = wlb.cell(ri, ci); c.value = fila.get(col)
+                c.font = Font(size=9, name='Arial')
+                c.border = bd()
+                if ri % 2 == 0:
+                    c.fill = PatternFill('solid', start_color=C_ALT)
+        wlb.freeze_panes = 'A4'
+        wlb.auto_filter.ref = f'A3:{_ult}{3 + len(fuera_lb)}'
+    else:
+        wlb['A4'].value = '✅ Todos los TOP de ingreso sirven como línea base'
+    for col_letter, w in zip('ABCDEFGH', [18, 24, 16, 16, 12, 52, 12, 14]):
+        wlb.column_dimensions[col_letter].width = w
 
     # ── Guardar a BytesIO ─────────────────────────────────────────────────────
     buf = BytesIO()

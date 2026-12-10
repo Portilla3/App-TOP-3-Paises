@@ -59,10 +59,15 @@ fecha de ingreso al tratamiento: la del inicio de este tratamiento en el centro
 aplica el TOP. No puede ser posterior a la fecha de entrevista.
 
 **Quién decide si sirve como línea base.** El análisis, no el centro: compara la
-fecha de ingreso con la de la entrevista y aplica la regla de 30 días. Esa regla
-todavía no está programada (PENDIENTES.md, "TOP versión 2"). Mientras tanto,
-todo TOP de ingreso entra a la línea base, aunque entre el ingreso y la
-entrevista hayan pasado más de 30 días.
+fecha de ingreso con la de la entrevista y aplica la regla de 30 días. Con más
+de 30 días el TOP no sirve como línea base; con exactamente 30 sí. Sin fecha de
+ingreso (TOP cargados antes del 2026-11-18) la regla no se puede aplicar y el
+TOP entra como antes. Una fecha de ingreso ilegible o posterior a la entrevista
+queda fuera con el motivo "Fecha de ingreso inválida". El TOP que queda fuera
+sigue siendo el ingreso de su episodio: el TOP siguiente no pasa a ser línea
+base, y el episodio entero sale de la caracterización y del análisis de cambio.
+Se lista con su motivo en la hoja "Ingresos fuera de línea base" de la Base
+Wide y en un aviso del panel. Programada el 2026-12-10.
 
 **La definición que se reemplazó.** Hasta el 2026-11-17, `ingreso` era el
 ingreso real al centro, no la primera vez que se aplicaba el instrumento: una

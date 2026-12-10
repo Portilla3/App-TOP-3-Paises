@@ -24,12 +24,14 @@ from pipeline.panel.seguimiento_core import calcular_seguimiento, NOTA_SEGUIMIEN
 from pipeline.validacion_top import lineas_base
 
 
-# Etapas del instrumento, en el orden en que se muestran en la tarjeta.
+# Etapas del instrumento, en el orden en que se muestran en la tarjeta. El
+# texto es el de la versión 2 del TOP (DECISIONES.md, "TOP versión 2"); el valor
+# guardado no cambia. En minúscula porque va dentro de una frase.
 ETAPAS_DESGLOSE = [
-    ('ingreso',        'ingreso'),
-    ('en_tratamiento', 'en tratamiento'),
-    ('egreso',         'egreso'),
-    ('seguimiento',    'seguimiento'),
+    ('ingreso',        'ingreso (inicio del tratamiento)'),
+    ('en_tratamiento', 'revisión durante el tratamiento'),
+    ('egreso',         'egreso (alta o término)'),
+    ('seguimiento',    'después del egreso'),
 ]
 
 
@@ -124,7 +126,7 @@ def _miles(n):
 
 
 def _texto_desglose(desglose):
-    """'399 ingreso · 52 en tratamiento · 3 seguimiento', con punto de miles."""
+    """'399 ingreso (inicio del tratamiento) · 52 revisión durante el tratamiento', con punto de miles."""
     return ' · '.join(f'{_miles(n)} {rotulo}' for n, rotulo in desglose)
 
 

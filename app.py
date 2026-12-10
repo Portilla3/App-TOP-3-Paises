@@ -24,6 +24,7 @@ from pipeline.panel     import ranking     as panel_ranking
 from pipeline.panel     import continuidad as panel_continuidad
 from pipeline.panel     import semaforo_seguimiento as panel_semaforo_seg
 from pipeline.panel     import piramide       as panel_piramide
+from pipeline.panel     import fuera_linea_base as panel_fuera_lb
 from pipeline.panel     import sustancia      as panel_sustancia
 from pipeline.panel     import dias_consumo   as panel_dias_consumo
 from pipeline.panel     import transgresion   as panel_transgresion
@@ -972,6 +973,8 @@ with tab_panel:
             '</div>',
             unsafe_allow_html=True
         )
+        # Regla de 30 días: ingresos que no entran en el perfil, con su motivo.
+        panel_fuera_lb.render(df_panel)
 
         # ── Fila 1: Dona de sexo + Rango de edad ─────────────────────────────
         st.markdown('<div class="panel-fila-1">', unsafe_allow_html=True)

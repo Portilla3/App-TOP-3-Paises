@@ -8,6 +8,21 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 ## 2026-12-10
 
+- TOP versión 2 en los reportes, parte 2: regla de 30 días. Funciones nuevas en
+  `pipeline/validacion_top.py`: `motivo_fuera_linea_base()` (más de 30 días o
+  fecha de ingreso inválida; sin fecha de ingreso no se aplica),
+  `ingresos_fuera_de_linea_base()` y `etiqueta_etapa()`. `lineas_base()` deja
+  fuera esos ingresos, así que el panel los excluye del perfil al ingreso y de
+  las tarjetas que salen de ahí. `procesar_wide()` saca el episodio entero de la
+  Base Wide y lo lista en una octava hoja, "Ingresos fuera de línea base", con
+  su motivo y los otros TOP del episodio; `stats` suma `N_fuera_linea_base`.
+  Aviso desplegable nuevo (`pipeline/panel/fuera_linea_base.py`) en el panel
+  del país y del centro. `columna_fecha_ingreso()` pasa de `wide_top.py` a
+  `validacion_top.py`. Nombres de las etapas de la versión 2 también en la
+  tarjeta de `metricas.py`, el subtítulo de `ranking.py` y la columna "Etapa
+  registrada" de "TOP sin ingreso". `tests/test_reportes.py` ajustado a la hoja
+  nueva y al texto nuevo de la etapa; 11 pruebas nuevas en `tests/test_top_v2.py`.
+
 - TOP versión 2 en los reportes, parte 1 (no cambia ningún indicador).
   `RENAME_MAP` de `app.py` etiqueta `fecha_ingreso` como "Fecha de ingreso",
   así que la Base Wide muestra "Fecha de ingreso_TOP1" y "_TOP2". Columna nueva

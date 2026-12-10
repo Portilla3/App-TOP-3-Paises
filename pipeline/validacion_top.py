@@ -464,6 +464,27 @@ def detectar_pais(df):
 ETAPA_INGRESO = 'ingreso'
 
 
+# Texto que se muestra para cada etapa, según la versión 2 del TOP en papel
+# (DECISIONES.md, "TOP versión 2"). Solo cambia el rótulo: el valor guardado en
+# la base es el mismo de antes.
+ETIQUETA_ETAPA = {
+    'ingreso':        'Ingreso (inicio del tratamiento)',
+    'en_tratamiento': 'Revisión durante el tratamiento',
+    'egreso':         'Egreso (alta o término)',
+    'seguimiento':    'Después del egreso',
+}
+
+
+def etiqueta_etapa(valor):
+    """El texto de la versión 2 para un valor de etapa; si no lo conoce, el valor legible."""
+    if valor is None or (not isinstance(valor, str) and pd.isna(valor)) or not str(valor).strip():
+        return '(sin etapa)'
+    clave = _norm_str(valor).strip().replace(' ', '_')
+    if clave in ETIQUETA_ETAPA:
+        return ETIQUETA_ETAPA[clave]
+    return str(valor).strip().replace('_', ' ').capitalize()
+
+
 def es_etapa_ingreso(valor):
     """Reconoce la etapa de ingreso tolerando mayúsculas, tildes y espacios."""
     return _norm_str(valor) == ETAPA_INGRESO
@@ -518,7 +539,124 @@ def lineas_base(df, col_codigo='codigo_paciente', col_centro='centro',
     d = d[d['_episodio'].notna() & d[col_etapa].apply(es_etapa_ingreso)]
     # Si el TOP de ingreso se cargó dos veces, vale la última carga: suele ser
     # la corrección que hizo el centro.
-    return quedarse_con_ultima_version(d, ['_episodio'])
+    d = quedarse_con_ultima_version(d, ['_episodio'])
+    # Regla de 30 días (TOP versión 2): el ingreso tardío no es línea base.
+    motivos = motivos_fuera_linea_base(d, col_fecha)
+    return d[motivos.isna()]
+
+
+# ── Regla de 30 días (TOP versión 2) ────────────────────────────────────────
+# DECISIONES.md, "Ingreso es el primer TOP de este tratamiento, y la regla de
+# 30 días decide la línea base". Un TOP de ingreso con más de 30 días entre la
+# fecha de ingreso y la entrevista no sirve como línea base; con exactamente 30
+# sí. Sin fecha de ingreso (TOP anteriores al 2026-11-18) la regla no se puede
+# aplicar y el TOP entra como antes. Una fecha ilegible o posterior a la
+# entrevista queda fuera con su propio motivo. El TOP sigue abriendo su
+# episodio, así que el TOP siguiente no pasa a ser línea base.
+
+DIAS_MAX_LINEA_BASE = 30
+MOTIVO_FECHA_INVALIDA = 'Fecha de ingreso inválida'
+
+
+def columna_fecha_ingreso(columnas):
+    """La columna de fecha de ingreso, con su nombre de Supabase o el de RENAME_MAP."""
+    return next((c for c in columnas
+                 if _norm_str(c).strip() in ('fecha_ingreso', 'fecha de ingreso')), None)
+
+
+def _vacio(v):
+    return v is None or (not isinstance(v, str) and pd.isna(v)) or not str(v).strip()
+
+
+def dias_desde_ingreso(fecha_ingreso, fecha_entrevista):
+    """Días entre ingreso y entrevista, o None si alguna falta o no se entiende."""
+    if _vacio(fecha_ingreso) or _vacio(fecha_entrevista):
+        return None
+    fi = pd.to_datetime(fecha_ingreso, errors='coerce')
+    fe = pd.to_datetime(fecha_entrevista, errors='coerce')
+    if pd.isna(fi) or pd.isna(fe):
+        return None
+    return int((fe.normalize() - fi.normalize()).days)
+
+
+def motivo_fuera_linea_base(fecha_ingreso, fecha_entrevista):
+    """
+    Por qué un TOP de ingreso no sirve como línea base, o None si sirve.
+
+    Sin fecha de ingreso, o sin fecha de entrevista contra la cual medir, la
+    regla no se aplica y el TOP sirve.
+    """
+    if _vacio(fecha_ingreso) or _vacio(fecha_entrevista):
+        return None
+    if pd.isna(pd.to_datetime(fecha_entrevista, errors='coerce')):
+        return None
+    dias = dias_desde_ingreso(fecha_ingreso, fecha_entrevista)
+    if dias is None or dias < 0:
+        return MOTIVO_FECHA_INVALIDA
+    if dias > DIAS_MAX_LINEA_BASE:
+        return (f'Más de {DIAS_MAX_LINEA_BASE} días entre el ingreso y la '
+                f'entrevista ({dias} días)')
+    return None
+
+
+def motivos_fuera_linea_base(df, col_fecha='fecha_entrevista'):
+    """Serie con el motivo de exclusión de cada fila (None si sirve)."""
+    col_fing = columna_fecha_ingreso(df.columns)
+    if col_fing is None or col_fecha not in df.columns or df.empty:
+        return pd.Series([None] * len(df), index=df.index, dtype=object)
+    return pd.Series([motivo_fuera_linea_base(fi, fe)
+                      for fi, fe in zip(df[col_fing], df[col_fecha])],
+                     index=df.index, dtype=object)
+
+
+def _fecha_legible(v):
+    """dd-mm-aaaa si se entiende; si no, el texto tal como se cargó."""
+    f = pd.to_datetime(v, errors='coerce') if not _vacio(v) else pd.NaT
+    return f.strftime('%d-%m-%Y') if pd.notna(f) else ('' if _vacio(v) else str(v).strip())
+
+
+def ingresos_fuera_de_linea_base(df, col_codigo='codigo_paciente', col_centro='centro',
+                                 col_fecha='fecha_entrevista', col_etapa='etapa'):
+    """
+    Los TOP de ingreso que no sirven como línea base, con su motivo. Una fila
+    por episodio, ordenadas por centro y fecha. La usan el panel y la hoja
+    "Ingresos fuera de línea base" de la Base Wide.
+    """
+    columnas = ['Centro', 'Código del paciente', 'Fecha de entrevista',
+                'Fecha de ingreso', 'Días desde el ingreso', 'Motivo',
+                'Otros TOP del episodio', 'N.º de registro']
+    faltan = {col_codigo, col_centro, col_etapa, col_fecha} - set(df.columns)
+    col_fing = columna_fecha_ingreso(df.columns)
+    if faltan or col_fing is None or df.empty:
+        return pd.DataFrame(columns=columnas)
+    todos = construir_episodios(df, col_codigo, col_centro, col_fecha, col_etapa)
+    es_ing = todos[col_etapa].apply(es_etapa_ingreso)
+    otros = todos[todos['_episodio'].notna() & ~es_ing].groupby('_episodio').size()
+    d = todos[todos['_episodio'].notna() & es_ing]
+    d = quedarse_con_ultima_version(d, ['_episodio'])
+    d = d.assign(_motivo=motivos_fuera_linea_base(d, col_fecha))
+    d = d[d['_motivo'].notna()]
+    col_id = next((c for c in d.columns if _norm_str(c) == 'id'), None)
+    filas = []
+    for _, r in d.iterrows():
+        fe = pd.to_datetime(r[col_fecha], errors='coerce')
+        filas.append({
+            'Centro': str(r[col_centro]).strip(),
+            'Código del paciente': r[col_codigo],
+            'Fecha de entrevista': fe.strftime('%d-%m-%Y') if pd.notna(fe) else 'sin fecha',
+            'Fecha de ingreso': _fecha_legible(r[col_fing]),
+            'Días desde el ingreso': dias_desde_ingreso(r[col_fing], r[col_fecha]),
+            'Motivo': r['_motivo'],
+            # Los TOP que siguen al ingreso tampoco entran: sin línea base no
+            # hay con qué compararlos.
+            'Otros TOP del episodio': int(otros.get(r['_episodio'], 0)),
+            'N.º de registro': (int(r[col_id]) if col_id and pd.notna(r[col_id]) else None),
+            '_orden': fe if pd.notna(fe) else pd.Timestamp.max,
+        })
+    filas.sort(key=lambda f: (f['Centro'], f['_orden'], str(f['Código del paciente'])))
+    for f in filas:
+        del f['_orden']
+    return pd.DataFrame(filas, columns=columnas)
 
 
 # Palabras que identifican la columna de días de cada categoría, sirvan los

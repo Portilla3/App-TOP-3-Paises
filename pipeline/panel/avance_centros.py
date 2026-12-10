@@ -35,14 +35,15 @@ from pipeline.panel.config import (
     actividad_por_centro, continuidad_por_centro,
     SEMAFORO_UMBRAL_VERDE, SEMAFORO_UMBRAL_AMARILLO,
 )
+from pipeline.validacion_top import ETIQUETA_ETAPA
 
 # Texto que se muestra para cada etapa, según la versión 2 del TOP en papel
 # (DECISIONES.md, "TOP versión 2"). Cambia solo el rótulo: el valor guardado es
 # el mismo de antes.
-COL_INGRESO     = 'Ingreso (inicio del tratamiento)'
-COL_REVISION    = 'Revisión durante el tratamiento'
-COL_EGRESO      = 'Egreso (alta o término)'
-COL_POST_EGRESO = 'Después del egreso'
+COL_INGRESO     = ETIQUETA_ETAPA['ingreso']
+COL_REVISION    = ETIQUETA_ETAPA['en_tratamiento']
+COL_EGRESO      = ETIQUETA_ETAPA['egreso']
+COL_POST_EGRESO = ETIQUETA_ETAPA['seguimiento']
 
 MESES_ES = ['', 'ene', 'feb', 'mar', 'abr', 'may', 'jun',
             'jul', 'ago', 'sep', 'oct', 'nov', 'dic']

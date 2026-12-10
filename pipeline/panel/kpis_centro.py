@@ -20,6 +20,7 @@ from pipeline.panel import dias_consumo as panel_dias_consumo
 from pipeline.panel import transgresion as panel_transgresion
 from pipeline.panel import salud as panel_salud
 from pipeline.validacion_top import normalizar_sexo_valor, lineas_base
+from pipeline.panel import fuera_linea_base as panel_fuera_lb
 
 
 def _kpi_card(col, label, valor, sub=None, tono=''):
@@ -147,6 +148,8 @@ def render(df, centro, pais=None, df_pais=None):
         '</div>',
         unsafe_allow_html=True
     )
+    # Regla de 30 días: los ingresos que no entran se avisan aquí, con su motivo.
+    panel_fuera_lb.render(d)
 
     st.markdown('<div class="panel-fila-1">', unsafe_allow_html=True)
     col_sexo, col_edad = st.columns(2, gap='small')
