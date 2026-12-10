@@ -8,6 +8,18 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 ## 2026-12-10
 
+- TOP versión 2 en los reportes, parte 1 (no cambia ningún indicador).
+  `RENAME_MAP` de `app.py` etiqueta `fecha_ingreso` como "Fecha de ingreso",
+  así que la Base Wide muestra "Fecha de ingreso_TOP1" y "_TOP2". Columna nueva
+  "Días desde el ingreso_TOP1" y "_TOP2" al lado de cada fecha de ingreso
+  (`agregar_dias_desde_ingreso()` en `pipeline/wide_top.py`): fecha de
+  entrevista menos la fecha de ingreso del episodio, que es la del TOP1 porque
+  solo el TOP de ingreso la pide. Vacía si esa fecha falta o no se entiende;
+  no se rellena. `pipeline/panel/avance_centros.py` muestra las etapas con los
+  nombres de la versión 2: "Ingreso (inicio del tratamiento)", "Revisión
+  durante el tratamiento", "Egreso (alta o término)" y "Después del egreso".
+  Pruebas en `tests/test_top_v2.py`.
+
 - Bolivia con el selector de centros con nombre: `index_bolivia.html` muestra
   "CÓDIGO · Nombre" con los nombres cortos que confirmó Bolivia (correo de Renzo
   Vargas, 9-dic-2026) y deja buscar por código o nombre. A la base sigue

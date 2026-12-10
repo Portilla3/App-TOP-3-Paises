@@ -249,13 +249,20 @@ El clasificador actual los resuelve bien y el texto original está en
 
 **TOP versión 2: lo que falta después de los formularios.** *2026-11-17.* Los
 formularios ya piden la fecha de ingreso (DECISIONES.md, "TOP versión 2"). Queda:
-- Base Wide y reportes con la fecha de ingreso. Hoy la Base Wide la arrastra
-  como `fecha_ingreso_TOP1` y `fecha_ingreso_TOP2`, sin etiqueta en
-  `RENAME_MAP` de `app.py`.
-- Días desde el ingreso: entre la fecha de ingreso y la entrevista de cada TOP.
-- Regla de 30 días en la plataforma y el análisis.
-- Nombres nuevos de las etapas en `pipeline/panel/avance_centros.py`, que sigue
-  mostrando "En tratamiento" y "Seguimiento".
+- ~~Base Wide con la fecha de ingreso etiquetada.~~ Hecho el 2026-12-10.
+- ~~Días desde el ingreso en la Base Wide.~~ Hecho el 2026-12-10. El TOP2 se
+  mide desde la fecha de ingreso del episodio (la del TOP1).
+- ~~Nombres nuevos de las etapas en `avance_centros.py`.~~ Hecho el 2026-12-10.
+- Regla de 30 días en la plataforma y el análisis. Plan presentado el
+  2026-12-10, espera el OK de Rodrigo.
+- Nombres viejos de etapas que quedan en otras partes del panel: la tarjeta de
+  `metricas.py` ("en tratamiento", "seguimiento"), el subtítulo del ranking en
+  `ranking.py` y la columna "Etapa registrada" de la hoja "TOP sin ingreso"
+  (`_filas_sin_ingreso()` en `wide_top.py`). No se tocaron.
+- Dos fechas de ingreso con error de digitación (2026-12-10): registro 3073 de
+  El Salvador (SJA) con año 20226, que el formulario dejó pasar, y registro
+  3067 de Ecuador (SAI000165) con ingreso en 2010. Confirmar con los países y
+  revisar por qué la validación del formulario no frenó el año de cinco cifras.
 
 **Resuelto el 2026-11-01 · corrección de registros dentro de la app.** Ver
 DECISIONES.md, "Los registros se corrigen dentro de la app, con bitácora". Los

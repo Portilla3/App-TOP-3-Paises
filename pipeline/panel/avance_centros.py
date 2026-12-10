@@ -3,10 +3,12 @@ pipeline.panel.avance_centros — Reporte de avance por centro (Excel consolidad
 
 Columnas del Excel (rediseño aprobado por Rodrigo):
   - Código de centro
-  - Ingreso (n)
-  - En tratamiento (n)
-  - Egreso (n)
-  - Seguimiento (n)
+  - Ingreso (inicio del tratamiento) (n)
+  - Revisión durante el tratamiento (n)
+  - Egreso (alta o término) (n)
+  - Después del egreso (n)
+  Los nombres de las etapas son los de la versión 2 del TOP (DECISIONES.md,
+  "TOP versión 2"); los valores guardados en la base no cambian.
   - Total registros TOP (suma de fases, en celda azul claro)
   - % aplicación del TOP de seguimiento (pacientes con segundo TOP / todos los
     pacientes del centro; ver config.continuidad_por_centro)
@@ -33,6 +35,14 @@ from pipeline.panel.config import (
     actividad_por_centro, continuidad_por_centro,
     SEMAFORO_UMBRAL_VERDE, SEMAFORO_UMBRAL_AMARILLO,
 )
+
+# Texto que se muestra para cada etapa, según la versión 2 del TOP en papel
+# (DECISIONES.md, "TOP versión 2"). Cambia solo el rótulo: el valor guardado es
+# el mismo de antes.
+COL_INGRESO     = 'Ingreso (inicio del tratamiento)'
+COL_REVISION    = 'Revisión durante el tratamiento'
+COL_EGRESO      = 'Egreso (alta o término)'
+COL_POST_EGRESO = 'Después del egreso'
 
 MESES_ES = ['', 'ene', 'feb', 'mar', 'abr', 'may', 'jun',
             'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
@@ -73,7 +83,7 @@ def _calcular_avance(df):
     """
     Calcula tabla de avance por centro con columnas de fase separadas.
     Retorna DataFrame con columnas:
-      Código de centro, Ingreso, En tratamiento, Egreso, Seguimiento,
+      Código de centro, y una columna por etapa con los nombres de COL_*,
       Total, % aplicación TOP de seguimiento, Último TOP, Días sin registro, Estado
     """
     if df is None or df.empty or 'centro' not in df.columns:
@@ -119,10 +129,10 @@ def _calcular_avance(df):
 
         filas.append({
             'Código de centro':  c,
-            'Ingreso':           ing,
-            'En tratamiento':    trat,
-            'Egreso':            egr,
-            'Seguimiento':       seg,
+            COL_INGRESO:         ing,
+            COL_REVISION:        trat,
+            COL_EGRESO:          egr,
+            COL_POST_EGRESO:     seg,
             'Total':             tot,
             '% aplicación TOP de seguimiento': f"{pct}%",
             'Último TOP':        _fmt_fecha(ult_f),
@@ -136,10 +146,10 @@ def _calcular_avance(df):
 # ── Columnas con sus anchos y alineación ──────────────────────────────────────
 _COLUMNAS = [
     ('Código de centro',  16, 'left'),
-    ('Ingreso',           10, 'center'),
-    ('En tratamiento',    14, 'center'),
-    ('Egreso',            10, 'center'),
-    ('Seguimiento',       13, 'center'),
+    (COL_INGRESO,         14, 'center'),
+    (COL_REVISION,        16, 'center'),
+    (COL_EGRESO,          12, 'center'),
+    (COL_POST_EGRESO,     12, 'center'),
     ('Total',             10, 'center'),   # celda azul claro
     ('% aplicación TOP de seguimiento', 18, 'center'),
     ('Último TOP',        14, 'center'),
@@ -207,10 +217,10 @@ def _generar_excel(df_avance, pais):
 
         valores = [
             row['Código de centro'],
-            row['Ingreso'],
-            row['En tratamiento'],
-            row['Egreso'],
-            row['Seguimiento'],
+            row[COL_INGRESO],
+            row[COL_REVISION],
+            row[COL_EGRESO],
+            row[COL_POST_EGRESO],
             row['Total'],
             row['% aplicación TOP de seguimiento'],
             row['Último TOP'],

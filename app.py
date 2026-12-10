@@ -227,6 +227,8 @@ LABELS = {
 RENAME_MAP = {
     'codigo_paciente':     'Código de identificación del paciente',
     'fecha_entrevista':    'Fecha entrevista TOP',
+    # TOP versión 2: en la Base Wide sale como "Fecha de ingreso_TOP1" y "_TOP2".
+    'fecha_ingreso':       'Fecha de ingreso',
     'fecha_nacimiento':    'Fecha de nacimiento',
     'centro':              'Código del centro de tratamiento',
     'etapa':               'Etapa',

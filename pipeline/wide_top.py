@@ -139,6 +139,38 @@ def _filas_sin_ingreso(fuera, col_codigo, col_centro, col_fecha, col_etapa):
     return filas
 
 
+COL_DIAS_INGRESO = 'Días desde el ingreso'
+
+
+def columna_fecha_ingreso(columnas):
+    """La columna de fecha de ingreso, con su nombre de Supabase o el de RENAME_MAP."""
+    return next((c for c in columnas
+                 if _norm_str(c).strip() in ('fecha_ingreso', 'fecha de ingreso')), None)
+
+
+def agregar_dias_desde_ingreso(wide, columnas_largas, col_fecha):
+    """
+    Agrega `Días desde el ingreso_TOP1` y `_TOP2` a la Base Wide, cada una al
+    lado de su fecha de ingreso. Ambas se miden desde la fecha de ingreso del
+    TOP1, que es la del episodio. Vacías si esa fecha falta o no se entiende.
+    """
+    col_fing = columna_fecha_ingreso(columnas_largas)
+    if col_fing is None or f'{col_fing}_TOP1' not in wide.columns:
+        return wide
+    w = wide.copy()
+    f_ing = pd.to_datetime(w[f'{col_fing}_TOP1'], errors='coerce').dt.normalize()
+    for sfx in ('_TOP1', '_TOP2'):
+        col_f = f'{col_fecha}{sfx}'
+        if col_f not in w.columns:
+            continue
+        f_ent = pd.to_datetime(w[col_f], errors='coerce').dt.normalize()
+        dias = (f_ent - f_ing).dt.days.astype(float)
+        nueva = f'{COL_DIAS_INGRESO}{sfx}'
+        ancla = f'{col_fing}{sfx}' if f'{col_fing}{sfx}' in w.columns else col_f
+        w.insert(w.columns.get_loc(ancla) + 1, nueva, dias)
+    return w
+
+
 def procesar_wide(input_path: str,
                   filtro_centro: str = None,
                   fecha_desde: str = None,
@@ -369,6 +401,15 @@ def procesar_wide(input_path: str,
         wide[[c for c in wide.columns if c.endswith('_TOP2')]]
         .notna().any(axis=1).map({True: 'Sí', False: 'No'}))
     logs.append(f"✓ Base wide: {len(wide)} filas × {len(wide.columns)} columnas")
+
+    # ── Días desde el ingreso (TOP versión 2) ─────────────────────────────────
+    # Fecha de entrevista menos fecha de ingreso, para cada TOP del episodio. La
+    # fecha de ingreso se pide solo en el TOP de ingreso, así que la del episodio
+    # es la del TOP1, y el TOP2 se mide desde esa misma fecha. Si el TOP1 no
+    # tiene fecha de ingreso (cargados antes del 2026-11-18) la columna queda
+    # vacía: no se reemplaza por la fecha de entrevista ni por ningún otro dato.
+    # Ver DECISIONES.md, "TOP versión 2".
+    wide = agregar_dias_desde_ingreso(wide, df.columns, COL_FECHA)
 
     # ── Alertas seguimiento ────────────────────────────────────────────────────
     _HOY = pd.Timestamp.now().normalize()
