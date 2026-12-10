@@ -8,12 +8,18 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 ## 2026-12-10
 
+- Tarjetas de actividad: "Pacientes ingresados" (`metricas.py`,
+  `kpis_centro.py`) e "Ingresos del mes" (`kpis_centro.py`) cuentan todos los
+  ingresos registrados, incluidos los tardíos, con
+  `lineas_base(..., regla_30_dias=False)`. Los gráficos siguen con línea base. El
+  aviso de `pipeline/panel/fuera_linea_base.py` explica la diferencia. 5 pruebas
+  nuevas en `tests/test_top_v2.py`.
+
 - TOP versión 2 en los reportes, parte 2: regla de 30 días. Funciones nuevas en
   `pipeline/validacion_top.py`: `motivo_fuera_linea_base()` (más de 30 días o
   fecha de ingreso inválida; sin fecha de ingreso no se aplica),
   `ingresos_fuera_de_linea_base()` y `etiqueta_etapa()`. `lineas_base()` deja
-  fuera esos ingresos, así que el panel los excluye del perfil al ingreso y de
-  las tarjetas que salen de ahí. `procesar_wide()` saca el episodio entero de la
+  fuera esos ingresos, así que el panel los excluye del perfil al ingreso. `procesar_wide()` saca el episodio entero de la
   Base Wide y lo lista en una octava hoja, "Ingresos fuera de línea base", con
   su motivo y los otros TOP del episodio; `stats` suma `N_fuera_linea_base`.
   Aviso desplegable nuevo (`pipeline/panel/fuera_linea_base.py`) en el panel

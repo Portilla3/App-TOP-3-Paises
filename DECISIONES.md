@@ -486,6 +486,18 @@ tardío. El panel lo avisa bajo "Perfil de pacientes al ingreso". La regla vive 
 Decidido por Rodrigo el 2026-12-10. Al aplicarla había 10 ingresos con más de
 30 días y 1 con fecha inválida; ninguno tenía un TOP posterior.
 
+**Las tarjetas de actividad cuentan todos los ingresos (2026-12-10).** Las
+tarjetas "Pacientes ingresados" (panel del país y del centro) e "Ingresos del
+mes" (panel del centro) miden actividad de carga, no línea base: cuentan todos
+los TOP de ingreso registrados, uno por episodio, incluidos los tardíos y los de
+fecha de ingreso inválida. Los gráficos del perfil al ingreso, la Base Wide y
+los reportes siguen solo con línea base. Por eso la tarjeta puede mostrar más
+pacientes que los gráficos, y el aviso desplegable del panel lo explica. En el
+código: `lineas_base(df, regla_30_dias=False)` en `metricas.py` y
+`kpis_centro.py`. Fundamento: un centro que cargó un ingreso tiene que verlo
+contado en su actividad, aunque ese TOP no sirva para describir cómo llegó la
+persona. Decidido por Rodrigo el 2026-12-10; pruebas en `tests/test_top_v2.py`.
+
 ### El campo sexo usa H/M/O en los cuatro países
 **Regla.** `H` es hombre, `M` es mujer, `O` es otro. Los quince formularios
 escriben esa convención y la base está homologada.

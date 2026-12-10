@@ -261,9 +261,9 @@ formularios ya piden la fecha de ingreso (DECISIONES.md, "TOP versión 2"). Qued
   El Salvador (SJA) con año 20226 y registro 3067 de Ecuador (SAI000165) con
   ingreso en 2010. Los dos quedan fuera de la línea base con su motivo.
   Confirmar con los países para que los corrijan.
-- Queda por decidir si la tarjeta "Ingresos del mes" del panel del centro debe
-  contar los ingresos tardíos. Hoy sale de `lineas_base()`, como el resto de la
-  pantalla, y no los cuenta. Lo mismo la tarjeta "Pacientes ingresados".
+- ~~Decidir si "Pacientes ingresados" e "Ingresos del mes" cuentan los
+  ingresos tardíos.~~ Decidido el 2026-12-10: sí, miden actividad de carga.
+  Ver DECISIONES.md.
 
 **Falla del formulario: la fecha de ingreso con año de cinco cifras pasa la
 validación.** *2026-12-10.* Los nueve formularios comparan la fecha de ingreso
@@ -277,7 +277,7 @@ otro lado: `validar()` de `pipeline/panel/correccion.py` corta la fecha a diez
 caracteres, no la entiende y se salta la comparación. Arreglo propuesto:
 comparar fechas como fechas, exigir año de cuatro cifras y poner `max` con la
 fecha de hoy. No se arregló en la rama `feat/top-v2-reportes`, por decisión de
-Rodrigo. El análisis ya lo cubre: esas fechas quedan como "Fecha de ingreso
+Rodrigo: va en una rama propia, otro día. El análisis ya lo cubre: esas fechas quedan como "Fecha de ingreso
 inválida".
 
 **Resuelto el 2026-11-01 · corrección de registros dentro de la app.** Ver

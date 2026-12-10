@@ -280,3 +280,47 @@ def test_el_ranking_ya_no_muestra_los_nombres_viejos():
                                'pipeline', 'panel', 'ranking.py'), encoding='utf-8').read()
     assert 'ingreso + en tratamiento' not in fuente
     assert 'revisión durante el tratamiento + egreso + después del egreso' in fuente
+
+
+# ── 6. Tarjetas de actividad de carga ────────────────────────────────────────
+# DECISIONES.md, 2026-12-10: "Pacientes ingresados" e "Ingresos del mes" cuentan
+# todos los ingresos registrados, también los tardíos. Los gráficos del perfil
+# al ingreso siguen solo con línea base.
+
+from pipeline.panel import kpis_centro  # noqa: E402
+
+
+def test_la_tarjeta_del_pais_cuenta_tambien_los_ingresos_tardios():
+    base, *_ = _base_regla()
+    m = metricas._calcular_metricas(base)
+    assert m['pacientes_ingresados'] == len(lineas_base(base, regla_30_dias=False))
+    assert m['pacientes_ingresados'] == len(lineas_base(base)) + 2
+
+
+def test_las_tarjetas_del_centro_cuentan_todos_los_ingresos():
+    base, *_ = _base_regla()
+    k = kpis_centro._calcular_kpis(base)
+    assert k['pacientes_ingresados'] == len(lineas_base(base)) + 2
+
+
+def test_ingresos_del_mes_cuenta_el_ingreso_tardio():
+    df = pd.DataFrame({
+        'centro': ['C01', 'C01'], 'codigo_paciente': ['AAAA01011990', 'BBBB01011990'],
+        'etapa': ['ingreso', 'ingreso'],
+        'fecha_entrevista': ['2026-12-05', '2026-12-06'],
+        'fecha_ingreso': ['2026-12-01', '2026-09-01'],   # el segundo, tardío
+    })
+    k = kpis_centro._calcular_kpis(df, hoy='2026-12-10')
+    assert k['ingresos_mes'] == 2
+    assert len(lineas_base(df)) == 1
+
+
+def test_los_indicadores_de_los_graficos_siguen_con_linea_base():
+    base, *_ = _base_regla()
+    assert kpis_centro._indicadores_ingreso(base)['n'] == len(lineas_base(base))
+
+
+def test_el_aviso_explica_la_diferencia():
+    nota = panel_fuera_lb.NOTA_DIFERENCIA
+    assert 'Pacientes ingresados' in nota and 'Ingresos del mes' in nota
+    assert 'línea base' in nota and '30 días' in nota

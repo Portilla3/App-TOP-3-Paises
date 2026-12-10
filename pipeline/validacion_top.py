@@ -524,9 +524,15 @@ def construir_episodios(df, col_codigo='codigo_paciente', col_centro='centro',
 
 
 def lineas_base(df, col_codigo='codigo_paciente', col_centro='centro',
-                col_fecha='fecha_entrevista', col_etapa='etapa'):
+                col_fecha='fecha_entrevista', col_etapa='etapa', regla_30_dias=True):
     """
     Devuelve una fila por episodio: el TOP de ingreso que lo abre.
+
+    Con `regla_30_dias=False` devuelve todos los ingresos registrados, también
+    los tardíos y los de fecha de ingreso inválida. Es lo que cuentan las
+    tarjetas de actividad de carga ("Pacientes ingresados", "Ingresos del mes"),
+    que miden lo que el centro cargó y no la línea base. Los gráficos del perfil
+    al ingreso usan siempre la regla. Ver DECISIONES.md, 2026-12-10.
 
     Es la población de la caracterización. Reemplaza al filtro
     `etapa == 'ingreso'`, que contaba dos veces los ingresos duplicados y no
@@ -540,6 +546,8 @@ def lineas_base(df, col_codigo='codigo_paciente', col_centro='centro',
     # Si el TOP de ingreso se cargó dos veces, vale la última carga: suele ser
     # la corrección que hizo el centro.
     d = quedarse_con_ultima_version(d, ['_episodio'])
+    if not regla_30_dias:
+        return d
     # Regla de 30 días (TOP versión 2): el ingreso tardío no es línea base.
     motivos = motivos_fuera_linea_base(d, col_fecha)
     return d[motivos.isna()]

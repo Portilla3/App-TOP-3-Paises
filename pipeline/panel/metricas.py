@@ -83,7 +83,9 @@ def _calcular_metricas(df):
 
     # Pacientes ingresados: un episodio por cada TOP de ingreso, con la misma
     # función que usan los gráficos del perfil al ingreso.
-    pacientes_ingresados = int(len(lineas_base(df)))
+    # Actividad de carga, no línea base: cuenta también los ingresos tardíos
+    # (DECISIONES.md, 2026-12-10). Los gráficos siguen solo con línea base.
+    pacientes_ingresados = int(len(lineas_base(df, regla_30_dias=False)))
 
     # ── Cobertura de seguimiento: DEFINICIÓN HOMOLOGADA (fuente única) ──────────
     # NO se cuenta por etiqueta de etapa. Un paciente "tiene seguimiento" si tiene

@@ -38,9 +38,10 @@ def _calcular_kpis(d, hoy=None):
     """
     Números de las tarjetas del centro, sin Streamlit.
 
-    Pacientes ingresados e ingresos del mes salen de `lineas_base()`, igual que
-    los gráficos del perfil al ingreso de la misma pantalla: un episodio por cada
-    TOP de ingreso, y si el ingreso se cargó dos veces cuenta una sola.
+    Pacientes ingresados e ingresos del mes salen de `lineas_base()` sin la
+    regla de 30 días: un episodio por cada TOP de ingreso registrado, también
+    los tardíos, y si el ingreso se cargó dos veces cuenta una sola. Miden
+    actividad de carga; los gráficos de la misma pantalla usan la línea base.
 
     La aplicación del TOP de seguimiento sale de `continuidad_por_centro()`,
     que identifica el segundo TOP en `seguimiento_core`.
@@ -52,7 +53,9 @@ def _calcular_kpis(d, hoy=None):
         return out
     out['total_registros'] = int(len(d))
 
-    base = lineas_base(d)
+    # Actividad de carga, no línea base: cuenta también los ingresos tardíos
+    # (DECISIONES.md, 2026-12-10). Los gráficos siguen solo con línea base.
+    base = lineas_base(d, regla_30_dias=False)
     out['pacientes_ingresados'] = int(len(base))
     if not base.empty and 'fecha_entrevista' in base.columns:
         f = pd.to_datetime(base['fecha_entrevista'], errors='coerce')
