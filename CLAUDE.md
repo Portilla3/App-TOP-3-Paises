@@ -119,7 +119,7 @@ La numeración no se cambia: otros documentos citan estas reglas por número.
     commit. Ver DECISIONES.md, "Las versiones se fijan exactas". Subir y
     reiniciar van seguidos, sin dejar pasar tiempo entre uno y otro: no se
     junta con `main` si Rodrigo no está frente al computador para reiniciar en
-    ese momento. Ver INCIDENTES.md, 2026-12-11.
+    ese momento. Ver INCIDENTES.md, 2026-12-10.
 11. *(Solo chats en la nube.)* En el contenedor de Claude, `git push` con el
     token dentro de la URL falla con "unexpected disconnect while reading
     sideband packet". No es el token: el proxy del contenedor hace que el `POST`
@@ -151,7 +151,7 @@ centros.
   de Rodrigo en esa conversación.** Va seguido del Reboot de la regla 10.
   **No se junta con `main` si Rodrigo no está frente al computador para hacer el
   Reboot en ese mismo momento** y mirar la app después. Si no está, la rama
-  espera. Ver INCIDENTES.md, 2026-12-11: un merge sin Reboot dejó la app caída
+  espera. Ver INCIDENTES.md, 2026-12-10: un merge sin Reboot dejó la app caída
   unas 5,5 horas.
 - **Mensajes de commit:** PowerShell 5.1 corta los mensajes con comillas.
   Escribir el mensaje en un archivo temporal fuera del repo y usar

@@ -12,13 +12,14 @@ costo asumido y lección. La lección es la parte que sirve; lo demás es regist
 
 ---
 
-## 2026-12-11 · La app TOP cayó unas 5,5 horas por no reiniciar después del merge `0b4c301` · cerrado el mismo día
+## 2026-12-10 · La app TOP cayó unas 5,5 horas por no reiniciar después del merge `0b4c301` · tercera vez con la misma causa · cerrado el mismo día
 
 **Quién avisó.** Rodrigo.
 
 **Síntoma.** La app TOP no cargaba: `ImportError` al importar
 `ingresos_fuera_de_linea_base` desde `pipeline.validacion_top`. Duró unas 5,5
-horas. Las horas exactas de inicio y término no quedaron anotadas.
+horas, desde el merge de las 11:18 hora de Chile. La hora exacta del Reboot no
+quedó anotada.
 
 **Causa.** El merge `0b4c301` (TOP versión 2 en los reportes, 10 de diciembre,
 11:18 hora de Chile) agregó `pipeline/panel/fuera_linea_base.py`, que importa una
@@ -34,10 +35,24 @@ código.
 a la plataforma a ver su panel ni descargar reportes. Los formularios TOP están
 en GitHub Pages y no dependen de la app.
 
-**Lección.** Es la tercera vez que el "Updated app!" deja corriendo módulos
-viejos (2026-10-30 y 2026-11-01). La regla 10 ya decía que subir y reiniciar van
-seguidos; falló porque el merge se hizo sin que Rodrigo estuviera para
-reiniciar. Regla nueva, en `CLAUDE.md`: no se junta con `main` si Rodrigo no
+**Es la misma causa por tercera vez.**
+
+| Fecha | Qué quedó viejo en memoria | Cómo se vio | Duración |
+|---|---|---|---|
+| 2026-10-30 | `pipeline/wide_top.py` | La Base Wide salió sin la hoja nueva, sin error | Un día |
+| 2026-11-01 | `pipeline.panel.*` | `KeyError` en la sesión abierta | 5 minutos |
+| 2026-12-10 | `pipeline/validacion_top.py` | `ImportError`, app caída | Unas 5,5 horas |
+
+En las tres, Streamlit trajo los archivos nuevos y volvió a correr `app.py`, pero
+siguió usando módulos de `pipeline/` ya cargados en memoria. Lo que cambia es
+cuánto se nota: la primera vez no dio error y la tercera tumbó la app.
+
+**Lección.** Tres reglas seguidas sobre lo mismo (regla 10, "subir y reiniciar
+seguidos", y la de esta entrada) no evitaron que se repitiera, porque todas
+dependen de que alguien se acuerde del Reboot. La causa hay que sacarla del
+código: que la app detecte que `pipeline/` cambió y lo vuelva a cargar sola, y
+que un monitor avise si la app muestra un error. Mientras eso no esté en
+producción, rige la regla de `CLAUDE.md`: no se junta con `main` si Rodrigo no
 está frente al computador para hacer el Reboot en ese mismo momento.
 
 ## 2026-10-30 · La hoja nueva de la Base Wide no llegó a la app pese al "Updated app!" · cerrado el 2026-10-31
