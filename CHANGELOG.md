@@ -106,11 +106,12 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
   `centro`; el texto libre deja el centro vacío y el envío se bloquea con "Elija
   el centro de la lista". Sin librerías externas; los links no cambian. Ver
   DECISIONES.md, "El selector de centros guarda solo el código".
-- Nombres: Ecuador, 46, planilla de Belén Estrella (MSP) del 17-nov-2026, con
+- Nombres: Ecuador, 46, planilla de la contraparte del MSP del 17-nov-2026, con
   SAI001788 corregido a "HOSPITAL ALBERTO CORREA CORNEJO" según su correo del
-  mismo día. México CIJ, 21, planilla de Diana Jiménez del 10-nov-2026.
-  México IMSS-Bienestar, planilla de Cinthia Arreola del 4-dic-2026. El
-  Salvador, nombres aprobados por Gloria Salinas el 8-dic-2026. Se quitaron
+  mismo día. México CIJ, 21, planilla de la contraparte de México CIJ del
+  10-nov-2026. México IMSS-Bienestar, planilla de la contraparte de
+  IMSS-Bienestar del 4-dic-2026. El Salvador, nombres aprobados por la
+  contraparte de El Salvador el 8-dic-2026. Se quitaron
   espacios sobrantes al final de dos nombres y las comillas dobles se escriben
   `&quot;` en el HTML. Ningún nombre pasa de 40 caracteres. Los códigos de cada
   planilla coinciden con los del formulario.
@@ -293,8 +294,8 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 - Datos, con autorización de Rodrigo: los 7 TOP de SLIMB000615 (Hospital
   Psiquiátrico de Sinaloa, IMSS-Bienestar) pasan de "en_tratamiento" a "ingreso",
-  según la respuesta del centro a la consulta de Cinthia ("¿Era ingreso?": Sí en
-  los 7). Ids 1361, 1362, 1646, 1647, 1648, 2258 y 2259; cada paciente tenía un
+  según la respuesta del centro a la consulta de la contraparte de
+  IMSS-Bienestar ("¿Era ingreso?": Sí en los 7). Ids 1361, 1362, 1646, 1647, 1648, 2258 y 2259; cada paciente tenía un
   solo TOP. Respaldo en `backup_sinaloa_etapa_20261027` (RLS, sin permisos),
   conteo 7 = actualizadas 7.
 
