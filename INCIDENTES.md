@@ -12,6 +12,34 @@ costo asumido y lección. La lección es la parte que sirve; lo demás es regist
 
 ---
 
+## 2026-12-11 · La app TOP cayó unas 5,5 horas por no reiniciar después del merge `0b4c301` · cerrado el mismo día
+
+**Quién avisó.** Rodrigo.
+
+**Síntoma.** La app TOP no cargaba: `ImportError` al importar
+`ingresos_fuera_de_linea_base` desde `pipeline.validacion_top`. Duró unas 5,5
+horas. Las horas exactas de inicio y término no quedaron anotadas.
+
+**Causa.** El merge `0b4c301` (TOP versión 2 en los reportes, 10 de diciembre,
+11:18 hora de Chile) agregó `pipeline/panel/fuera_linea_base.py`, que importa una
+función nueva de `pipeline/validacion_top.py`. Streamlit trajo los archivos con
+el "Updated app!", pero `validacion_top` ya estaba cargado en memoria en su
+versión vieja, sin esa función. Después del merge no se hizo el Reboot de la
+regla 10.
+
+**Arreglo.** Reboot de la app desde share.streamlit.io. No hubo que cambiar
+código.
+
+**Costo.** Ninguno en los datos. Durante la caída los centros no pudieron entrar
+a la plataforma a ver su panel ni descargar reportes. Los formularios TOP están
+en GitHub Pages y no dependen de la app.
+
+**Lección.** Es la tercera vez que el "Updated app!" deja corriendo módulos
+viejos (2026-10-30 y 2026-11-01). La regla 10 ya decía que subir y reiniciar van
+seguidos; falló porque el merge se hizo sin que Rodrigo estuviera para
+reiniciar. Regla nueva, en `CLAUDE.md`: no se junta con `main` si Rodrigo no
+está frente al computador para hacer el Reboot en ese mismo momento.
+
 ## 2026-10-30 · La hoja nueva de la Base Wide no llegó a la app pese al "Updated app!" · cerrado el 2026-10-31
 
 **Quién avisó.** Rodrigo, el 31 de octubre: descargó la Base Wide de CIJ y tenía
