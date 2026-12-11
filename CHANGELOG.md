@@ -8,6 +8,24 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 ## 2026-12-11
 
+- Fechas como fechas, no como texto (PENDIENTES.md, 2026-12-10: el registro
+  3073 de El Salvador se guardó con año 20226). En los nueve formularios TOP,
+  editados en su lugar y sin cambiar de nombre: función nueva `fechaDelCampo`,
+  que acepta solo AAAA-MM-DD con año de cuatro cifras y una fecha que exista.
+  La fecha de ingreso se rechaza si no se entiende, si es futura, si es
+  anterior a 2000 o si es posterior a la entrevista, comparando fechas. La
+  entrevista y el nacimiento también exigen año de cuatro cifras. El calendario
+  de la fecha de ingreso y de la entrevista tiene `max` con la fecha de hoy
+  (y la de ingreso `min` 2000-01-01), puesto al cargar y al entrar al campo.
+  En la corrección dentro de la app (`pipeline/panel/correccion.py`), las
+  fechas guardadas ya no se cortan a diez caracteres (`_fecha_guardada`): una
+  fecha de ingreso ilegible se rechaza con su valor en el mensaje en vez de
+  saltarse la comparación, y la fecha de ingreso tampoco puede ser futura ni
+  anterior a 2000. "Valor actual" muestra la fecha guardada completa. Pruebas
+  nuevas en `tests/test_formularios.py` y `tests/test_correccion.py`. Revisado
+  en el navegador con el formulario de El Salvador. Los datos ya guardados no
+  se tocaron.
+
 - Nombre y período en los seis informes (Word, PPT y Excel de caracterización
   y de seguimiento). A nivel país decían "en Servicio de Tratamiento, durante el
   período RESUMEN · Febrero–Diciembre 2026": el país se buscaba en el texto de
