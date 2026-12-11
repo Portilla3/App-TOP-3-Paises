@@ -109,6 +109,18 @@ def test_la_huella_depende_del_contenido_y_no_de_la_fecha(paquete):
     assert rp.huella(carpeta) != h1
 
 
+def test_la_huella_es_la_misma_con_fines_de_linea_de_windows(paquete):
+    """2026-12-11: la versión del pie calculada en un clon de Windows dio
+    `c3264b2ef5` y el servidor mostraba `06e5da4bd3`. Mismo código con CRLF
+    tiene que dar la misma huella que con LF."""
+    nombre, carpeta, estado = paquete
+    ruta = carpeta / 'validacion.py'
+    ruta.write_bytes(b'def vieja():\n    return 1\n')
+    h_lf = rp.huella(carpeta)
+    ruta.write_bytes(b'def vieja():\r\n    return 1\r\n')
+    assert rp.huella(carpeta) == h_lf
+
+
 def test_la_huella_ignora_pycache(paquete):
     nombre, carpeta, estado = paquete
     h1 = rp.huella(carpeta)

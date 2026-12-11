@@ -8,6 +8,12 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 ## 2026-12-11
 
+- La huella de `pipeline/` (la "Versión" del pie) cuenta igual los fines de
+  línea de Windows y los de Linux. En un clon de Windows con `core.autocrlf`
+  daba `c3264b2ef5` mientras el servidor mostraba `06e5da4bd3`, con el mismo
+  código. El valor del servidor no cambia. Pruebas nuevas: misma huella con
+  CRLF y con LF, y el monitor usa la misma función que `app.py`.
+
 - La app vuelve a cargar `pipeline/` sola cuando su código cambia, sin depender
   del Reboot (INCIDENTES.md, 2026-12-10). Archivo nuevo `recarga_pipeline.py`:
   huella del contenido de `pipeline/*.py`; si cambió, descarta los módulos
