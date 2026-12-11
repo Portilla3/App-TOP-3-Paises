@@ -265,8 +265,8 @@ formularios ya piden la fecha de ingreso (DECISIONES.md, "TOP versión 2"). Qued
   ingresos tardíos.~~ Decidido el 2026-12-10: sí, miden actividad de carga.
   Ver DECISIONES.md.
 
-**Falla del formulario: la fecha de ingreso con año de cinco cifras pasa la
-validación.** *2026-12-10.* Los nueve formularios comparan la fecha de ingreso
+**Resuelto el 2026-12-11 · falla del formulario: la fecha de ingreso con año de
+cinco cifras pasaba la validación.** *2026-12-10.* Los nueve formularios comparan la fecha de ingreso
 con la de entrevista como texto (`fechaIngresoEl.value > fechaEntrevista...`).
 Entre fechas `AAAA-MM-DD` eso funciona, pero el campo de fecha del navegador
 acepta años de más de cuatro cifras, y "20226-12-09" queda antes que
@@ -278,7 +278,9 @@ caracteres, no la entiende y se salta la comparación. Arreglo propuesto:
 comparar fechas como fechas, exigir año de cuatro cifras y poner `max` con la
 fecha de hoy. No se arregló en la rama `feat/top-v2-reportes`, por decisión de
 Rodrigo: va en una rama propia, otro día. El análisis ya lo cubre: esas fechas quedan como "Fecha de ingreso
-inválida".
+inválida". Arreglado en la rama `fix/fechas-formularios` (ver CHANGELOG.md,
+2026-12-11). Los registros ya guardados no se tocaron: el 3073 sigue en la
+lista de arriba para que El Salvador lo corrija.
 
 **Resuelto el 2026-11-01 · corrección de registros dentro de la app.** Ver
 DECISIONES.md, "Los registros se corrigen dentro de la app, con bitácora". Los

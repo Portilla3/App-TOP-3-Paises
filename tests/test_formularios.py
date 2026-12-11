@@ -193,3 +193,48 @@ def test_el_aviso_de_etapa_explica_reingresos_y_derivaciones(nombre):
     assert 'primer TOP de este tratamiento' in html
     assert 'vuelve después de varios meses o llega derivada de otro lugar' in html
     assert 'acaba de ingresar al centro' not in html
+
+
+# ── Fechas como fechas (PENDIENTES.md, 2026-12-10) ──────────────────────────
+# El registro 3073 de El Salvador se guardó con fecha de ingreso 20226-12-09:
+# el campo de fecha del navegador acepta años de cinco cifras, y comparada como
+# texto "20226-12-09" queda antes que "2026-12-09".
+
+def _funcion_fecha_del_campo(html):
+    m = re.search(r'function fechaDelCampo\(valor\) \{.*?\n\}', html, re.S)
+    return m and m.group(0).replace('\r\n', '\n')
+
+
+@pytest.mark.parametrize('nombre', FORMULARIOS)
+def test_la_fecha_de_ingreso_no_se_compara_como_texto(nombre):
+    html = _leer(nombre)
+    assert not re.search(r'fechaIngresoEl\.value\s*[<>]', html), \
+        f'{nombre} todavía compara la fecha de ingreso como texto'
+    assert 'const fIngreso = fechaDelCampo(fechaIngresoEl.value);' in html
+    assert 'fEntrevista && fIngreso > fEntrevista' in html
+
+
+@pytest.mark.parametrize('nombre', FORMULARIOS)
+def test_exige_anio_de_cuatro_cifras_y_tope_hoy(nombre):
+    html = _leer(nombre)
+    # La misma función en los nueve, con el año de exactamente cuatro cifras.
+    assert _funcion_fecha_del_campo(html) == _funcion_fecha_del_campo(_leer('index.html'))
+    assert r"/^(\d{4})-(\d{2})-(\d{2})$/" in html
+    for msj in ('La fecha de ingreso no es válida: revise el año, que debe tener cuatro cifras.',
+                'La fecha de ingreso no puede ser futura.',
+                'La fecha de ingreso no puede ser anterior a 2000.',
+                "'La fecha de ' + nombre + ' no es válida: revise el año, que debe tener cuatro cifras.'"):
+        assert msj in html, f'{nombre}: falta {msj!r}'
+    # max con la fecha de hoy, puesto al cargar y al entrar al campo.
+    assert "document.getElementById('fecha_ingreso').max = hoyISO;" in html
+    assert "document.getElementById('fecha_entrevista').max = hoyISO;" in html
+    assert re.search(r"ponerTopesFecha\(\);\s*\n", html)
+    assert "addEventListener('focus', ponerTopesFecha)" in html
+
+
+def test_la_expresion_del_formulario_rechaza_el_anio_de_cinco_cifras():
+    """La misma expresión que usan los formularios, probada con los casos reales."""
+    patron = re.compile(r'^(\d{4})-(\d{2})-(\d{2})$')
+    assert patron.match('2026-12-09')
+    for malo in ('20226-12-09', '226-12-09', '2026-12-9', ''):
+        assert not patron.match(malo), malo

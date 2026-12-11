@@ -50,6 +50,10 @@ TRANSGRESION = ['hurto', 'robo', 'venta_droga', 'rina_pelea', 'otra_accion',
 VACIO = 'vacío'
 RE_CODIGO = re.compile(r'^[A-ZÁÉÍÓÚÑ]{4}\d{8}$')
 FECHA_MINIMA = date(2020, 1, 1)
+# La fecha de ingreso puede ser anterior a 2020 (el análisis la deja fuera por
+# los 30 días), pero no anterior a 2000: eso es un año mal escrito.
+FECHA_MINIMA_INGRESO = date(2000, 1, 1)
+RE_FECHA_GUARDADA = re.compile(r'^(\d{4}-\d{2}-\d{2})(?:[T ].*)?$')
 
 MENSAJES = {
     'motivo':      'Falta el motivo de la corrección.',
@@ -157,7 +161,9 @@ def a_texto(campo, valor):
     if t == 'booleano':
         return 'Sí' if valor in (True, 'true') else 'No'
     if t == 'fecha':
-        return str(valor)[:10]
+        # Sin cortar a ciegas: un año de cinco cifras se muestra completo.
+        f = _fecha_guardada(valor)
+        return f.isoformat() if f else str(valor).strip()
     if isinstance(valor, float) and valor == int(valor):
         return str(int(valor))
     return str(valor)
@@ -170,6 +176,23 @@ def _fecha(texto):
         except ValueError:
             pass
     return None
+
+
+def _fecha_guardada(valor):
+    """
+    Fecha de un valor de la base (AAAA-MM-DD, con o sin hora), o None.
+
+    No se corta a diez caracteres: con un año de cinco cifras ("20226-12-09")
+    el corte deja "20226-12-0", que no se entiende, y la comparación se saltaba
+    (PENDIENTES.md, 2026-12-10).
+    """
+    m = RE_FECHA_GUARDADA.match(str(valor or '').strip())
+    if not m:
+        return None
+    try:
+        return date.fromisoformat(m.group(1))
+    except ValueError:
+        return None
 
 
 def normalizar(campo, texto, opciones):
@@ -286,14 +309,14 @@ def construir_cambios(registro, escritos, opciones, campos, hoy=None):
                 errores.append(('codigo_paciente',
                                 'los 8 números del código no coinciden con la fecha de nacimiento'))
     if 'fecha_entrevista' in cambios and final.get('fecha_entrevista'):
-        fe = _fecha(str(final['fecha_entrevista'])[:10])
+        fe = _fecha_guardada(final['fecha_entrevista'])
         if fe and fe > hoy:
             errores.append(('fecha_entrevista', 'no puede ser futura'))
         elif fe and fe < FECHA_MINIMA:
             errores.append(('fecha_entrevista', 'no puede ser anterior a 2020'))
     if {'fecha_nacimiento', 'fecha_entrevista'} & set(cambios) and final.get('fecha_nacimiento'):
-        fn = _fecha(str(final['fecha_nacimiento'])[:10])
-        fe = _fecha(str(final.get('fecha_entrevista') or '')[:10])
+        fn = _fecha_guardada(final['fecha_nacimiento'])
+        fe = _fecha_guardada(final.get('fecha_entrevista'))
         if fn:
             edad = (hoy - fn).days / 365.25
             if edad < 5:
@@ -302,12 +325,23 @@ def construir_cambios(registro, escritos, opciones, campos, hoy=None):
                 errores.append(('fecha_nacimiento', 'la edad máxima es 100 años'))
             elif fe and fn >= fe:
                 errores.append(('fecha_nacimiento', 'tiene que ser anterior a la fecha de entrevista'))
-    # TOP versión 2: la fecha de ingreso no puede ser posterior a la entrevista,
-    # igual que en el formulario. Sin límite de 30 días: eso va en el análisis.
+    # TOP versión 2: la fecha de ingreso tiene que entenderse, con año de cuatro
+    # cifras, entre 2000 y hoy, y no ser posterior a la entrevista, igual que en
+    # el formulario. Sin límite de 30 días: eso va en el análisis. Una fecha
+    # guardada que no se entiende (año 20226) se rechaza, para que se corrija
+    # junto con la entrevista y no quede escondida.
     if {'fecha_ingreso', 'fecha_entrevista'} & set(cambios) and final.get('fecha_ingreso'):
-        fi = _fecha(str(final['fecha_ingreso'])[:10])
-        fe = _fecha(str(final.get('fecha_entrevista') or '')[:10])
-        if fi and fe and fi > fe:
+        fi = _fecha_guardada(final['fecha_ingreso'])
+        fe = _fecha_guardada(final.get('fecha_entrevista'))
+        if fi is None:
+            errores.append(('fecha_ingreso',
+                            f'"{str(final["fecha_ingreso"]).strip()}" no es una fecha válida: '
+                            'escríbala como AAAA-MM-DD, con año de cuatro cifras'))
+        elif fi > hoy:
+            errores.append(('fecha_ingreso', 'no puede ser futura'))
+        elif fi < FECHA_MINIMA_INGRESO:
+            errores.append(('fecha_ingreso', 'no puede ser anterior a 2000'))
+        elif fe and fi > fe:
             errores.append(('fecha_ingreso', 'no puede ser posterior a la fecha de entrevista'))
     return cambios, errores
 

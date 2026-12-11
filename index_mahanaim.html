@@ -645,6 +645,31 @@ codigoInp.addEventListener('blur',()=>{
 });
 document.getElementById('fecha_nacimiento').addEventListener('blur', validarCruceCodigoFecha);
 
+// Fechas como fechas, no como texto (PENDIENTES.md, 2026-12-10). El campo de
+// fecha del navegador acepta años de cinco cifras, y comparadas como texto
+// "20226-12-09" queda antes que "2026-12-09". fechaDelCampo devuelve la fecha
+// solo si es AAAA-MM-DD con año de cuatro cifras y existe; si no, null.
+function fechaDelCampo(valor) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(valor || '');
+  if (!m) return null;
+  const f = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return (f.getMonth() === Number(m[2]) - 1 && f.getDate() === Number(m[3])) ? f : null;
+}
+const FECHA_MIN_INGRESO = fechaDelCampo('2000-01-01');
+// Tope en el calendario: la fecha de ingreso y la de entrevista no pasan de hoy.
+function ponerTopesFecha() {
+  const h = new Date();
+  const hoyISO = h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' +
+                 String(h.getDate()).padStart(2, '0');
+  document.getElementById('fecha_ingreso').max = hoyISO;
+  document.getElementById('fecha_ingreso').min = '2000-01-01';
+  document.getElementById('fecha_entrevista').max = hoyISO;
+}
+ponerTopesFecha();
+// Si la página quedó abierta de un día para otro, el tope se pone al día al entrar al campo.
+['fecha_ingreso', 'fecha_entrevista'].forEach(id =>
+  document.getElementById(id).addEventListener('focus', ponerTopesFecha));
+
 function validarFechas() {
   let errores=[]; const hoy=new Date(); hoy.setHours(0,0,0,0); const MIN=new Date('2020-01-01');
   const feEl=document.getElementById('fecha_entrevista'); const fnEl=document.getElementById('fecha_nacimiento');
@@ -658,11 +683,22 @@ function validarFechas() {
   // entrevista. El límite de 30 días no va aquí: se aplica en el análisis.
   const fechaIngresoEl = document.getElementById('fecha_ingreso');
   const fechaEntrevistaVal = document.getElementById('fecha_entrevista').value;
+  const fIngreso = fechaDelCampo(fechaIngresoEl.value);
+  const fEntrevista = fechaDelCampo(fechaEntrevistaVal);
   if (document.getElementById('etapa').value === 'ingreso') {
     if (!fechaIngresoEl.value) {
       fechaIngresoEl.classList.add('error');
       errores.push('Ingrese la fecha de ingreso al tratamiento.');
-    } else if (fechaEntrevistaVal && fechaIngresoEl.value > fechaEntrevistaVal) {
+    } else if (!fIngreso) {
+      fechaIngresoEl.classList.add('error');
+      errores.push('La fecha de ingreso no es válida: revise el año, que debe tener cuatro cifras.');
+    } else if (fIngreso > hoy) {
+      fechaIngresoEl.classList.add('error');
+      errores.push('La fecha de ingreso no puede ser futura.');
+    } else if (fIngreso < FECHA_MIN_INGRESO) {
+      fechaIngresoEl.classList.add('error');
+      errores.push('La fecha de ingreso no puede ser anterior a 2000.');
+    } else if (fEntrevista && fIngreso > fEntrevista) {
       fechaIngresoEl.classList.add('error');
       errores.push('La fecha de ingreso no puede ser posterior a la fecha de entrevista.');
     } else {
@@ -671,6 +707,15 @@ function validarFechas() {
   } else {
     fechaIngresoEl.classList.remove('error');
   }
+  // Año de cuatro cifras también en la entrevista y el nacimiento: con un año
+  // de cinco cifras las reglas de arriba no saltan y la fecha pasaría.
+  [['fecha_entrevista', 'entrevista'], ['fecha_nacimiento', 'nacimiento']].forEach(([id, nombre]) => {
+    const el = document.getElementById(id);
+    if (el.value && !fechaDelCampo(el.value)) {
+      el.classList.add('error');
+      errores.push('La fecha de ' + nombre + ' no es válida: revise el año, que debe tener cuatro cifras.');
+    }
+  });
   return errores;
 }
 

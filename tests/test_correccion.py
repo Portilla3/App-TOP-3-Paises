@@ -300,3 +300,44 @@ def test_la_fecha_de_ingreso_no_puede_ser_posterior_a_la_entrevista():
     for texto in ('2026-10-16', '2026-07-16'):
         cambios, errores = C.construir_cambios(ing, {'fecha_ingreso': texto}, OPC, CAMPOS, hoy=HOY)
         assert errores == [] and cambios == {'fecha_ingreso': texto}, texto
+
+
+# ── Fecha de ingreso ilegible o fuera de rango (PENDIENTES.md, 2026-12-10) ──
+# Antes la fecha guardada se cortaba a diez caracteres: "20226-12-09" quedaba
+# "20226-12-0", no se entendía y la comparación con la entrevista se saltaba.
+
+def test_una_fecha_de_ingreso_guardada_ilegible_no_se_salta():
+    ing = dict(REGISTRO, etapa='ingreso', fecha_ingreso='20226-12-09')
+    _, errores = C.construir_cambios(ing, {'fecha_entrevista': '2026-10-15'}, OPC, CAMPOS, hoy=HOY)
+    assert [c for c, _ in errores] == ['fecha_ingreso']
+    assert '20226-12-09' in errores[0][1] and 'cuatro cifras' in errores[0][1]
+    # Corrigiendo las dos a la vez, pasa.
+    cambios, errores = C.construir_cambios(
+        ing, {'fecha_entrevista': '2026-10-15', 'fecha_ingreso': '2026-10-09'}, OPC, CAMPOS, hoy=HOY)
+    assert errores == [] and cambios == {'fecha_entrevista': '2026-10-15', 'fecha_ingreso': '2026-10-09'}
+
+
+@pytest.mark.parametrize('texto, error', [
+    ('20226-12-09', 'no es una fecha válida (AAAA-MM-DD)'),
+    ('0226-10-09', 'no puede ser anterior a 2000'),
+    ('1999-12-31', 'no puede ser anterior a 2000'),
+    ('2026-11-02', 'no puede ser futura'),
+])
+def test_la_fecha_de_ingreso_escrita_fuera_de_rango_se_rechaza(texto, error):
+    ing = dict(REGISTRO, etapa='ingreso', fecha_ingreso=None, fecha_entrevista='2026-11-01')
+    cambios, errores = C.construir_cambios(ing, {'fecha_ingreso': texto}, OPC, CAMPOS, hoy=HOY)
+    assert errores == [('fecha_ingreso', error)], errores
+
+
+def test_antes_de_2020_vale_porque_los_30_dias_van_en_el_analisis():
+    ing = dict(REGISTRO, etapa='ingreso', fecha_ingreso=None)
+    cambios, errores = C.construir_cambios(ing, {'fecha_ingreso': '2019-06-01'}, OPC, CAMPOS, hoy=HOY)
+    assert errores == [] and cambios == {'fecha_ingreso': '2019-06-01'}
+
+
+def test_la_fecha_guardada_se_muestra_entera():
+    assert C.a_texto('fecha_ingreso', '20226-12-09') == '20226-12-09'
+    assert C.a_texto('fecha_entrevista', '2026-10-16T00:00:00') == '2026-10-16'
+    assert C._fecha_guardada('2026-10-16 00:00:00+00') == date(2026, 10, 16)
+    assert C._fecha_guardada('20226-12-09') is None
+    assert C._fecha_guardada(None) is None
