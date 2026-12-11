@@ -110,6 +110,52 @@ def auto_col(cols, keywords, nombre_col):
     raise ValueError(f"Columna '{nombre_col}' no encontrada. Palabras clave: {keywords}\n"
                      f"Columnas disponibles: {list(cols)[:20]}")
 
+def _col_fecha_entrevista(cols):
+    """Columna de la fecha de entrevista: la que usa el filtro de período."""
+    return auto_col(cols,
+        keywords=['fecha entrevista','fecha_entrevista','fecha de entrevista','fechaentrevista','fecha interv'],
+        nombre_col='Fecha de Entrevista')
+
+
+def _col_centro(cols):
+    """Columna del código del centro, o None si no está."""
+    for c in cols:
+        nc = _norm_str(c)
+        if any(k in nc for k in ['codigo del centro','centro de tratamiento','servicio de tratamiento','centro/ servicio']) \
+                or (nc == 'centro'):
+            if 'trabajo' not in nc and 'estudio' not in nc:
+                return c
+    return None
+
+
+def primer_mes_top(df, filtro_centro=None):
+    """(año, mes) del primer TOP, según la fecha de entrevista, que es la misma
+    columna con la que procesar_wide() filtra el período. Con filtro_centro,
+    solo los TOP de ese centro. None si no hay ninguna fecha válida.
+
+    Sirve para que el período por defecto de "Filtros para reportes analíticos"
+    empiece donde empiezan los datos del país o del centro, en vez de una fecha
+    fija. Ver DECISIONES.md, "El período de los reportes parte en el primer TOP".
+    """
+    if df is None or len(df) == 0:
+        return None
+    try:
+        col_fecha = _col_fecha_entrevista(df.columns)
+    except ValueError:
+        return None
+    d = df
+    if filtro_centro:
+        col_centro = _col_centro(df.columns)
+        if col_centro is None:
+            return None
+        d = df[df[col_centro].astype(str).str.strip() == str(filtro_centro).strip()]
+    fechas = _parse_fecha(d[col_fecha]).dropna()
+    if fechas.empty:
+        return None
+    primera = fechas.min()
+    return int(primera.year), int(primera.month)
+
+
 # ══════════════════════════════════════════════════════════════════════════════
 # FUNCIÓN PRINCIPAL
 # ══════════════════════════════════════════════════════════════════════════════
@@ -189,9 +235,7 @@ def procesar_wide(input_path: str,
     COL_CODIGO = auto_col(df.columns,
         keywords=['identificacion','identificación','2 primeras letras','primer nombre','cod_pac','id_pac','codigo_paciente','codigo paciente'],
         nombre_col='Código de identificación del paciente')
-    COL_FECHA = auto_col(df.columns,
-        keywords=['fecha entrevista','fecha_entrevista','fecha de entrevista','fechaentrevista','fecha interv'],
-        nombre_col='Fecha de Entrevista')
+    COL_FECHA = _col_fecha_entrevista(df.columns)
     logs.append(f"✓ Columna código: {COL_CODIGO[:50]}")
     logs.append(f"✓ Columna fecha: {COL_FECHA}")
 
@@ -202,13 +246,7 @@ def procesar_wide(input_path: str,
 
     COL_ETAPA = next((c for c in df.columns if _norm_str(c) == 'etapa'), None)
 
-    COL_CENTRO = None
-    for c in df.columns:
-        nc = _norm_str(c)
-        if any(k in nc for k in ['codigo del centro','centro de tratamiento','servicio de tratamiento','centro/ servicio']) \
-                or (nc == 'centro'):
-            if 'trabajo' not in nc and 'estudio' not in nc:
-                COL_CENTRO = c; break
+    COL_CENTRO = _col_centro(df.columns)
 
     # ── Filtro por CENTRO ─────────────────────────────────────────────────────
     n_antes = len(df)

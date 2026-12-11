@@ -74,6 +74,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 import warnings
 from pipeline.cambio_consumo import clasificar_cambio, CATEGORIAS
+from pipeline.encabezado_informe import encabezado_informe
 from pipeline.validacion_top import (
     categorias_pais, clasificar_sustancia, detectar_pais, es_flag_activo, etiqueta_sustancia,
 )
@@ -254,6 +255,9 @@ def detectar_columnas(cols):
 # ══════════════════════════════════════════════════════════════════════════════
 # CARGA — filtra solo pacientes con TOP2
 # ══════════════════════════════════════════════════════════════════════════════
+ENCABEZADO = ('', '')   # (país o institución, período); lo llena cargar_datos()
+
+
 def cargar_datos():
     print(f'  Leyendo: {INPUT_FILE}  |  Hoja: {SHEET_NAME}')
     df = pd.read_excel(INPUT_FILE, sheet_name=SHEET_NAME, header=1)
@@ -272,6 +276,10 @@ def cargar_datos():
         global OUTPUT_FILE
         OUTPUT_FILE = f'/home/claude/TOP_Seguimiento_{FILTRO_CENTRO}.xlsx'
     N_total = len(df)
+    # País o institución y período de todos los pacientes del informe, igual
+    # que en el Word y el PPT (pipeline/encabezado_informe.py).
+    global ENCABEZADO
+    ENCABEZADO = encabezado_informe(df, FILTRO_CENTRO)
     seg = df[df['Tiene_TOP2'] == 'Sí'].copy().reset_index(drop=True)
     N_seg = len(seg)
     # Sin pacientes, o sin ninguna segunda medición, no hay comparativo posible:
@@ -345,7 +353,7 @@ def build_seguimiento(wb, seg, N_total, N_seg, DC, seg_tiempo=None):
     # Encabezado
     for r, txt, bg, sz, bold, tc in [
         (1, 'INFORME DE SEGUIMIENTO  ·  TOP',                                       C_DARK, 16, True,  C_WHITE),
-        (2, f'Comparación TOP 1 (Ingreso) vs TOP 2 (Seguimiento)  ·  {N_seg} pacientes con ambas evaluaciones', C_MID, 10, False, C_WHITE),
+        (2, '  ·  '.join(x for x in (*ENCABEZADO, f'Comparación TOP 1 (Ingreso) vs TOP 2 (Seguimiento)  ·  {N_seg} pacientes con ambas evaluaciones') if x), C_MID, 10, False, C_WHITE),
         (3, f'Total en base: {N_total}  ·  Con seguimiento (TOP2): {seg_tiempo.get("pct_cob",0)}% ({seg_tiempo.get("n_elig",0)} elegibles)  ·  {seg_tiempo.get("nota_cob","")}', C_LIGHT, 9, False, C_DARK),
         (4, txt_tiempo, 'E2EFDA', 9, False, '375623'),
     ]:

@@ -24,6 +24,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
+from pipeline.encabezado_informe import encabezado_informe
 from pipeline.validacion_top import (
     categorias_pais, clasificar_sustancia, columna_de_sustancia, detectar_pais,
     etiqueta_sustancia, normalizar_sexo, RANGOS_ETARIOS,
@@ -272,24 +273,6 @@ def cargar_datos():
     global NOMBRE_SERVICIO, PERIODO, OUTPUT_FILE
     print(f'  Leyendo: {INPUT_FILE}')
 
-    # Detectar país y período desde el archivo Wide
-    _pais = _detectar_pais(INPUT_FILE)
-    NOMBRE_SERVICIO = _pais if _pais else 'Servicio de Tratamiento'
-
-    _periodo_auto = None
-    try:
-        _rs = pd.read_excel(INPUT_FILE, sheet_name='Resumen', header=None)
-        for _, _row in _rs.iterrows():
-            for _v in _row.tolist():
-                if 'Período' in str(_v) or 'periodo' in str(_v).lower(): continue
-                if '–' in str(_v) or (' ' in str(_v) and any(
-                        m in str(_v) for m in ['Enero','Feb','Mar','Abr','May','Jun',
-                                               'Jul','Ago','Sep','Oct','Nov','Dic','2024','2025','2026'])):
-                    _periodo_auto = str(_v).strip(); break
-            if _periodo_auto: break
-    except: pass
-    PERIODO = _periodo_auto if _periodo_auto else '2025'
-
     df = pd.read_excel(INPUT_FILE, sheet_name=SHEET_NAME, header=1)
     _col_centro = next((c for c in df.columns if any(x in _norm(c) for x in
                         ['codigo del centro','servicio de tratamiento',
@@ -298,8 +281,9 @@ def cargar_datos():
         n_antes=len(df)
         df=df[df[_col_centro].astype(str).str.strip()==FILTRO_CENTRO].copy().reset_index(drop=True)
         print(f'  ⚑ Filtro: {FILTRO_CENTRO} ({n_antes}→{len(df)} pacientes)')
-        _pl=_detectar_pais(INPUT_FILE)
-        NOMBRE_SERVICIO=f'{_pl}  —  Centro {FILTRO_CENTRO}' if _pl else f'Centro {FILTRO_CENTRO}'
+    # País o institución y período, desde los datos de la Base Wide.
+    # Ver pipeline/encabezado_informe.py.
+    NOMBRE_SERVICIO, PERIODO = encabezado_informe(df, FILTRO_CENTRO)
     N=len(df)
     if N == 0:
         centro_msg = f' para el centro "{FILTRO_CENTRO}"' if FILTRO_CENTRO else ''
@@ -602,7 +586,8 @@ def build_word(R):
     add_section_header(doc,'','Presentación')
     add_body(doc,
         f'El presente informe describe el perfil de las personas que ingresan a tratamiento '
-        f'por consumo de sustancias en {NOMBRE_SERVICIO}, durante el período {PERIODO}, '
+        f'por consumo de sustancias en {NOMBRE_SERVICIO}'
+        + (f', durante el período {PERIODO}, ' if PERIODO else ', ') +
         f'a través del instrumento TOP. Durante este período ingresaron {R["N"]} personas; '
         f'la sustancia de mayor problema al ingreso fue {R["sust_top1"]} ({R["sust_top1_pct"]}%). '
         f'El {R["pct_hombre"]}% son hombres y el {R["pct_mujer"]}% son mujeres.')
@@ -757,7 +742,7 @@ def build_word(R):
 
     # ── Pie ───────────────────────────────────────────────────────────────────
     p=doc.add_paragraph()
-    run=p.add_run(f'Informe generado automáticamente · TOP · {NOMBRE_SERVICIO} · {PERIODO}')
+    run=p.add_run(' · '.join(x for x in ('Informe generado automáticamente', 'TOP', NOMBRE_SERVICIO, PERIODO) if x))
     run.font.size=Pt(8); run.font.italic=True; run.font.color.rgb=GRAY
     p.alignment=WD_ALIGN_PARAGRAPH.CENTER
 
