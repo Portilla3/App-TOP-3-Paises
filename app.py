@@ -28,7 +28,7 @@ _spec = importlib.util.spec_from_file_location(
 _recarga = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_recarga)
 with _recarga.pipeline_al_dia(os.path.join(_RAIZ, 'pipeline')) as _pipeline_version:
-    from pipeline.wide_top import procesar_wide
+    from pipeline.wide_top import procesar_wide, primer_mes_top
     from pipeline.runner   import run_script, run_paquetes_centros, es_falta_de_datos
     from pipeline.panel.data import cargar_datos_pais, invalidar_cache_pais
     from pipeline.panel     import metricas    as panel_metricas
@@ -1182,8 +1182,6 @@ with tab_reportes:
     _hoy_rep  = datetime.now()
     _anio_act = _hoy_rep.year
     _mes_idx  = _hoy_rep.month - 1
-    _anios    = list(range(_anio_act - 4, _anio_act + 1))
-    _idx_a    = len(_anios) - 1
 
     _fc1, _fc2 = st.columns([1.2, 2.5])
     with _fc1:
@@ -1192,18 +1190,30 @@ with tab_reportes:
         _sel  = st.selectbox('Centro', _opts, label_visibility='collapsed', key='rep_centro')
         if _sel != 'Todos los centros':
             filtro_centro_val = _sel
+
+    # Período por defecto: desde el mes del primer TOP del país (o del centro
+    # elegido) hasta el mes actual, y los años desde el del primer TOP. Sin
+    # datos, el mes actual. Ver DECISIONES.md, "El período de los reportes
+    # parte en el primer TOP".
+    _anio_ini, _mes_ini = primer_mes_top(supabase_data, filtro_centro_val) or (_anio_act, _hoy_rep.month)
+    _anio_ini = min(_anio_ini, _anio_act)
+    _anios    = list(range(_anio_ini, _anio_act + 1))
+    _idx_a    = len(_anios) - 1
+    # Una clave por centro: al cambiar de centro, el período vuelve a su
+    # valor por defecto y la lista de años nunca queda con un año que no tiene.
+    _clave_per = filtro_centro_val or 'todos'
     with _fc2:
         _fd1, _fd2 = st.columns(2)
         with _fd1:
             st.markdown('<div class="rep-filtros-label">Desde</div>', unsafe_allow_html=True)
             _cc1, _cc2 = st.columns(2)
-            with _cc1: mes_d  = st.selectbox('M',  MESES, index=0,       label_visibility='collapsed', key='rep_mes_d')
-            with _cc2: anio_d = st.selectbox('A',  _anios, index=0,      label_visibility='collapsed', key='rep_anio_d')
+            with _cc1: mes_d  = st.selectbox('M',  MESES, index=_mes_ini - 1, label_visibility='collapsed', key=f'rep_mes_d_{_clave_per}')
+            with _cc2: anio_d = st.selectbox('A',  _anios, index=0,      label_visibility='collapsed', key=f'rep_anio_d_{_clave_per}')
         with _fd2:
             st.markdown('<div class="rep-filtros-label">Hasta</div>', unsafe_allow_html=True)
             _cc3, _cc4 = st.columns(2)
-            with _cc3: mes_h  = st.selectbox('M2', MESES,  index=_mes_idx, label_visibility='collapsed', key='rep_mes_h')
-            with _cc4: anio_h = st.selectbox('A2', _anios, index=_idx_a,   label_visibility='collapsed', key='rep_anio_h')
+            with _cc3: mes_h  = st.selectbox('M2', MESES,  index=_mes_idx, label_visibility='collapsed', key=f'rep_mes_h_{_clave_per}')
+            with _cc4: anio_h = st.selectbox('A2', _anios, index=_idx_a,   label_visibility='collapsed', key=f'rep_anio_h_{_clave_per}')
     _usar_per = st.checkbox('Aplicar filtro de periodo', value=False, key='rep_periodo')
     if _usar_per:
         fecha_desde_val = f'{anio_d}-{MESES.index(mes_d)+1:02d}'

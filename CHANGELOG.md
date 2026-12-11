@@ -8,6 +8,16 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 ## 2026-12-11
 
+- "Filtros para reportes analíticos" (`app.py`): el período por defecto va
+  desde el mes del primer TOP del país o del centro elegido hasta el mes
+  actual, y los años empiezan en el del primer TOP; antes partía en Ene de
+  hace cuatro años (Ene 2022). Función nueva `primer_mes_top()` en
+  `pipeline/wide_top.py`, con la misma fecha de entrevista que usa el filtro de
+  período; `procesar_wide()` pasa a buscar la fecha y el centro con
+  `_col_fecha_entrevista()` y `_col_centro()`, sin cambiar el criterio. Las
+  claves de los cuatro selectores llevan el centro, para que el período se
+  recalcule al cambiar de centro. 6 pruebas en `tests/test_periodo_reportes.py`.
+
 - La app vuelve a cargar `pipeline/` sola cuando su código cambia, sin depender
   del Reboot (INCIDENTES.md, 2026-12-10). Archivo nuevo `recarga_pipeline.py`:
   huella del contenido de `pipeline/*.py`; si cambió, descarta los módulos

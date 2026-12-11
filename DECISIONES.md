@@ -578,6 +578,23 @@ con solo el código hasta que lleguen sus nombres.
 
 ## Análisis
 
+### El período de los reportes parte en el primer TOP
+**Regla.** En "Filtros para reportes analíticos", el período por defecto va
+desde el mes del primer TOP del país, o del centro elegido, hasta el mes
+actual. La lista de años empieza en el año de ese primer TOP. El primer TOP es
+la fecha de entrevista más antigua, la misma columna con la que se filtra el
+período (`primer_mes_top()` en `pipeline/wide_top.py`). No hay fecha fija. Sin
+datos, el período es el mes actual. Al cambiar de centro, el período vuelve a
+su valor por defecto. Pruebas en `tests/test_periodo_reportes.py`.
+
+**Fundamento.** El período partía siempre en enero de hace cuatro años (Ene
+2022 en 2026), cuando ningún país tiene TOP antes de 2025: Perú desde enero de
+2025, El Salvador desde febrero de 2025, Ecuador desde septiembre de 2025 y
+las instituciones de México desde 2026. Una fecha fija quedaría mal para el
+próximo país que se sume.
+
+*2026-12-11*
+
 ### No se implementa el índice de cambio fiable
 **Regla.** La clasificación del cambio compara días brutos entre las dos
 mediciones. No se aplica el índice de Jacobson y Truax que usa el estándar del
