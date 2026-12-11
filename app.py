@@ -19,32 +19,46 @@ if _RAIZ not in sys.path:
 
 # Si pipeline/ cambió desde la ejecución anterior (merge sin Reboot), se
 # descartan sus módulos viejos antes de importarlos. Ver recarga_pipeline.py e
-# INCIDENTES.md, 2026-12-10. Las importaciones van dentro del candado para que
-# ninguna sesión importe a medias mientras otra descarta. recarga_pipeline.py se
-# lee desde el archivo en cada ejecución, así que tampoco queda viejo.
+# INCIDENTES.md, 2026-12-10. Todas las importaciones de pipeline van dentro del
+# candado para que ninguna sesión importe a medias mientras otra descarta, y se
+# reintentan si Streamlit saca los módulos a mitad de camino (INCIDENTES.md,
+# 2026-12-11). Ninguna va dentro de funciones. recarga_pipeline.py se lee desde
+# el archivo en cada ejecución, así que tampoco queda viejo.
 import importlib.util
 _spec = importlib.util.spec_from_file_location(
     '_qalat_recarga_pipeline', os.path.join(_RAIZ, 'recarga_pipeline.py'))
 _recarga = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_recarga)
-with _recarga.pipeline_al_dia(os.path.join(_RAIZ, 'pipeline')) as _pipeline_version:
-    from pipeline.wide_top import procesar_wide, primer_mes_top
-    from pipeline.runner   import run_script, run_paquetes_centros, es_falta_de_datos
-    from pipeline.panel.data import cargar_datos_pais, invalidar_cache_pais
-    from pipeline.panel     import metricas    as panel_metricas
-    from pipeline.panel     import semaforo    as panel_semaforo
-    from pipeline.panel     import mensuales   as panel_mensuales
-    from pipeline.panel     import ranking     as panel_ranking
-    from pipeline.panel     import continuidad as panel_continuidad
-    from pipeline.panel     import semaforo_seguimiento as panel_semaforo_seg
-    from pipeline.panel     import piramide       as panel_piramide
-    from pipeline.panel     import fuera_linea_base as panel_fuera_lb
-    from pipeline.panel     import sustancia      as panel_sustancia
-    from pipeline.panel     import dias_consumo   as panel_dias_consumo
-    from pipeline.panel     import transgresion   as panel_transgresion
-    from pipeline.panel     import avance_centros as panel_avance_centros
-    from pipeline.panel     import edad           as panel_edad
-    from pipeline.panel     import salud          as panel_salud
+for _intento in _recarga.intentos_de_importacion(os.path.join(_RAIZ, 'pipeline')):
+    with _intento as _pipeline_version:
+        from pipeline.wide_top import procesar_wide, primer_mes_top
+        from pipeline.runner   import run_script, run_paquetes_centros, es_falta_de_datos
+        from pipeline.panel.data import cargar_datos_pais, invalidar_cache_pais
+        from pipeline.panel     import metricas    as panel_metricas
+        from pipeline.panel     import semaforo    as panel_semaforo
+        from pipeline.panel     import mensuales   as panel_mensuales
+        from pipeline.panel     import ranking     as panel_ranking
+        from pipeline.panel     import continuidad as panel_continuidad
+        from pipeline.panel     import semaforo_seguimiento as panel_semaforo_seg
+        from pipeline.panel     import piramide       as panel_piramide
+        from pipeline.panel     import fuera_linea_base as panel_fuera_lb
+        from pipeline.panel     import sustancia      as panel_sustancia
+        from pipeline.panel     import dias_consumo   as panel_dias_consumo
+        from pipeline.panel     import transgresion   as panel_transgresion
+        from pipeline.panel     import avance_centros as panel_avance_centros
+        from pipeline.panel     import edad           as panel_edad
+        from pipeline.panel     import salud          as panel_salud
+        # Estas seis se importaban dentro de funciones, fuera del candado, y
+        # podían cruzarse con otra sesión que descartaba (INCIDENTES.md, 2026-12-11).
+        from pipeline.sb_paginado import fetch_todo
+        from pipeline.panel.kpis_centro import render as _render_kpis
+        from pipeline.panel.semaforo_centro import render as _render_semaforo_centro
+        from pipeline.panel.reportes_centro import render as _render_reportes_centro
+        from pipeline.panel.correccion import render as _render_correccion
+        from pipeline.panel.gestion_claves import render as _render_claves
+        # Los reportes Excel corren dentro de la app (runner._load_mod) e importan
+        # estos módulos al generarse: se dejan cargados aquí, dentro del candado.
+        from pipeline import encabezado_informe, cambio_consumo  # noqa: F401
 if _pipeline_version.recargado:
     # Lo cacheado se calculó con el código viejo.
     st.cache_data.clear()
@@ -355,7 +369,6 @@ def _sb_url(tabla='top_registros'):
 
 def _cargar_supabase(pais=None):
     import urllib.parse
-    from pipeline.sb_paginado import fetch_todo
     url = _sb_url() + '?select=*&order=fecha_entrevista.asc,id.asc'
     if pais and pais != 'Todos':
         url += f"&pais=eq.{urllib.parse.quote(pais)}"
@@ -389,7 +402,6 @@ RETENCION_SEMANAS_BACKUP = 12  # Snapshots más viejos que esto se eliminan al r
 
 def _leer_todos_registros_full():
     """Descarga todos los registros de top_registros sin filtro de país."""
-    from pipeline.sb_paginado import fetch_todo
     url = _sb_url() + '?select=*&order=id.asc'
     return fetch_todo(url, _sb_headers())
 
@@ -833,10 +845,6 @@ if st.session_state.get('rol_centro'):
     df_pais_raw = df_centro.copy()  # sin filtrar, para el motor de reportes (procesar_wide filtra internamente)
     if not df_centro.empty and 'centro' in df_centro.columns:
         df_centro = df_centro[df_centro['centro'].astype(str).str.strip() == str(centro_actual).strip()]
-
-    from pipeline.panel.kpis_centro import render as _render_kpis
-    from pipeline.panel.semaforo_centro import render as _render_semaforo_centro
-    from pipeline.panel.reportes_centro import render as _render_reportes_centro
 
     tab_inicio, tab_segu, tab_rep_centro = st.tabs(['🏠 Inicio', '🚦 Seguimientos', '📊 Reportes'])
     with tab_inicio:
@@ -1602,7 +1610,6 @@ def _tras_corregir():
         st.session_state.pop(_k, None)
 
 with tab_correccion:
-    from pipeline.panel.correccion import render as _render_correccion
     if es_unodc:
         _pais_corr = st.selectbox('Corregir registros de:', PAISES_CORRECCION, key='corr_pais_sel')
     else:
@@ -1620,7 +1627,6 @@ with tab_correccion:
 # ══════════════════════════════════════════════════════════════════════════════
 if tab_claves is not None:
     with tab_claves:
-        from pipeline.panel.gestion_claves import render as _render_claves
         if es_unodc:
             _pais_claves = st.selectbox('Administrar claves de:', PAISES_CON_CLAVES,
                                         key='claves_pais_sel')

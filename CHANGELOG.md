@@ -8,6 +8,18 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 ## 2026-12-11
 
+- La recarga de `pipeline/` reintenta si otra sesión le saca los módulos a
+  mitad de camino (INCIDENTES.md, 2026-12-11: `KeyError: 'pipeline.panel.data'`
+  al tomar el merge). Función nueva `recarga_pipeline.intentos_de_importacion`:
+  hasta tres intentos, el segundo y el tercero con `pipeline` limpio
+  (`pipeline_al_dia(forzar=True)`), y aviso en el log. `app.py` importa ahí
+  todo lo de `pipeline`: se subieron al bloque las seis importaciones que
+  estaban dentro de funciones (`sb_paginado`, `kpis_centro`, `semaforo_centro`,
+  `reportes_centro`, `correccion`, `gestion_claves`) y se agregaron
+  `encabezado_informe` y `cambio_consumo`, que usan los Excel. Se subieron al
+  inicio del archivo las importaciones que estaban dentro de funciones en
+  `panel/kpis_centro.py`, `panel/config.py` y `runner.py`. Siete pruebas nuevas
+  en `tests/test_recarga_pipeline.py`.
 - Fechas como fechas, no como texto (PENDIENTES.md, 2026-12-10: el registro
   3073 de El Salvador se guardó con año 20226). En los nueve formularios TOP,
   editados en su lugar y sin cambiar de nombre: función nueva `fechaDelCampo`,

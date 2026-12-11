@@ -978,13 +978,27 @@ Reboot después de cada merge sigue siendo obligatorio (regla 10 de `CLAUDE.md`)
 hasta que Rodrigo decida quitarlo. Pruebas en `tests/test_recarga_pipeline.py`
 y `tests/test_monitor.py`.
 
+Todas las importaciones de `pipeline` que hace la app van en ese bloque de
+`app.py`, dentro de `recarga_pipeline.intentos_de_importacion()`: ninguna dentro
+de una función, ni en `app.py` ni en `pipeline/`. Si la importación se corta
+con `KeyError` o `ImportError`, se reintenta hasta tres veces con `pipeline`
+limpio. Las excepciones son los Word y PowerPoint, que corren en otro proceso,
+y los Excel (`caract_excel.py`, `seg_excel.py`), que corren dentro de la app
+pero solo pueden usar módulos que el bloque deja cargados. Las pruebas fallan
+si aparece una importación fuera del bloque.
+
 **Fundamento.** El "Updated app!" de Streamlit trae los archivos nuevos pero
 deja en memoria los módulos de `pipeline/` ya cargados. Pasó tres veces
 (INCIDENTES.md, 2026-10-30, 2026-11-01 y 2026-12-10); la tercera dejó la app
 caída unas 5,5 horas y nadie se enteró hasta que un país escribió. Tres reglas
 seguidas sobre el Reboot no lo evitaron, porque dependen de acordarse. Los
-Word, PowerPoint y Excel no tenían el problema: se generan en un proceso aparte
-que arranca de cero.
+Word y PowerPoint no tenían el problema: se generan en un proceso aparte que
+arranca de cero. Los Excel sí corren dentro de la app.
+
+El candado no detiene al propio Streamlit, que al tomar un cambio saca los
+módulos del proyecto de la memoria al empezar la ejecución de cada sesión. El
+2026-12-11 eso cortó una importación de otra sesión (INCIDENTES.md): de ahí el
+reintento, y la regla de importar todo dentro del bloque.
 
 *2026-12-11*
 

@@ -19,7 +19,7 @@ from pipeline.panel import sustancia as panel_sustancia
 from pipeline.panel import dias_consumo as panel_dias_consumo
 from pipeline.panel import transgresion as panel_transgresion
 from pipeline.panel import salud as panel_salud
-from pipeline.validacion_top import normalizar_sexo_valor, lineas_base
+from pipeline.validacion_top import normalizar_sexo_valor, lineas_base, edad_valida, escala_salud_valida
 from pipeline.panel import fuera_linea_base as panel_fuera_lb
 
 
@@ -217,7 +217,6 @@ def _indicadores_ingreso(df):
             out['pct_hombres'] = round(grp.get('H', 0) / total_valido * 100, 1)
 
     if 'fecha_nacimiento' in d_ing.columns and 'fecha_entrevista' in d_ing.columns:
-        from pipeline.validacion_top import edad_valida
         edades = edad_valida(d_ing['fecha_nacimiento'], d_ing['fecha_entrevista']).dropna()
         if len(edades):
             out['edad_prom'] = round(edades.mean(), 1)
@@ -235,7 +234,6 @@ def _indicadores_ingreso(df):
             mask_alguna = mask_alguna | d_ing[c].apply(_es_s)
         out['pct_transgresion'] = round(mask_alguna.sum() / len(d_ing) * 100, 1)
 
-    from pipeline.validacion_top import escala_salud_valida
     for campo, key in [('salud_psicologica', 'salud_psic'), ('salud_fisica', 'salud_fis'),
                         ('calidad_vida', 'calidad_vida')]:
         if campo in d_ing.columns:
