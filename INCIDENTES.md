@@ -12,14 +12,21 @@ costo asumido y lección. La lección es la parte que sirve; lo demás es regist
 
 ---
 
-## 2026-12-10 · La app TOP cayó unas 5,5 horas por no reiniciar después del merge `0b4c301` · tercera vez con la misma causa · cerrado el mismo día
+## 2026-12-10 · La app TOP cayó unas 5 h 36 min por no reiniciar después del merge `0b4c301` · tercera vez con la misma causa · cerrado el mismo día
 
-**Quién avisó.** Rodrigo.
+**Quién avisó.** Diana, de México CIJ, por WhatsApp a Rodrigo a las 16:51 hora
+de Chile: desde la mañana no podían entrar. Estaban en medio de una
+capacitación con sus unidades para entregarles las claves.
 
-**Síntoma.** La app TOP no cargaba: `ImportError` al importar
-`ingresos_fuera_de_linea_base` desde `pipeline.validacion_top`. Duró unas 5,5
-horas, desde el merge de las 11:18 hora de Chile. La hora exacta del Reboot no
-quedó anotada.
+**Síntoma.** La app TOP no cargaba ni la pantalla de acceso, para todos los
+países. Error en el log de Streamlit:
+`ImportError: cannot import name 'ingresos_fuera_de_linea_base' from 'pipeline.validacion_top'`.
+
+**Duración.** Unas 5 h 36 min. Inicio aproximado a las 11:18 hora de Chile
+(14:18 UTC), con el merge `0b4c301`: la primera sesión nueva después del merge
+ya fallaba. La hora exacta del primer error queda en el log de Streamlit y no
+se revisó. Término a las 16:54 hora de Chile (19:54 UTC, según el log), con el
+Reboot.
 
 **Causa.** El merge `0b4c301` (TOP versión 2 en los reportes, 10 de diciembre,
 11:18 hora de Chile) agregó `pipeline/panel/fuera_linea_base.py`, que importa una
@@ -28,12 +35,16 @@ el "Updated app!", pero `validacion_top` ya estaba cargado en memoria en su
 versión vieja, sin esa función. Después del merge no se hizo el Reboot de la
 regla 10.
 
-**Arreglo.** Reboot de la app desde share.streamlit.io. No hubo que cambiar
-código.
+**Arreglo.** Reboot de la app desde share.streamlit.io a las 16:54 hora de
+Chile, hecho por Claude desde el Chrome de Rodrigo. A las 16:55 la pantalla de
+acceso cargó normal. No hubo que cambiar código.
 
-**Costo.** Ninguno en los datos. Durante la caída los centros no pudieron entrar
-a la plataforma a ver su panel ni descargar reportes. Los formularios TOP están
-en GitHub Pages y no dependen de la app.
+**Costo.** Ninguno en los datos: los formularios TOP están en GitHub Pages, no
+dependen de la app y siguieron funcionando. Durante la caída ningún país pudo
+entrar a la plataforma a ver su panel ni descargar reportes. El costo visible
+fue para México CIJ, que tenía ese día una capacitación con sus unidades para
+entregar claves y no pudo usar la app. Pasaron unas 5,5 horas antes de que
+alguien avisara: nada lo detectó antes.
 
 **Es la misma causa por tercera vez.**
 
@@ -41,7 +52,7 @@ en GitHub Pages y no dependen de la app.
 |---|---|---|---|
 | 2026-10-30 | `pipeline/wide_top.py` | La Base Wide salió sin la hoja nueva, sin error | Un día |
 | 2026-11-01 | `pipeline.panel.*` | `KeyError` en la sesión abierta | 5 minutos |
-| 2026-12-10 | `pipeline/validacion_top.py` | `ImportError`, app caída | Unas 5,5 horas |
+| 2026-12-10 | `pipeline/validacion_top.py` | `ImportError`, app caída para todos | Unas 5 h 36 min |
 
 En las tres, Streamlit trajo los archivos nuevos y volvió a correr `app.py`, pero
 siguió usando módulos de `pipeline/` ya cargados en memoria. Lo que cambia es
