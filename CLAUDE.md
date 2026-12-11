@@ -118,13 +118,19 @@ La numeración no se cambia: otros documentos citan estas reglas por número.
     automáticas de GitHub (pestaña Actions) tienen que estar en verde para ese
     commit. Ver DECISIONES.md, "Las versiones se fijan exactas". Subir y
     reiniciar van seguidos, sin dejar pasar tiempo entre uno y otro.
-    **Claude nunca junta con `main`, sin excepciones**: ni Claude Code ni los
-    chats en la nube, ni merge ni push a `main`, aunque se le pida en la
-    conversación. Claude prepara la rama y el merge lo hace Rodrigo cuando puede
-    hacer el Reboot y revisar la app. El Reboot sigue siendo obligatorio después
-    de cada merge, aunque la app ya recargue `pipeline/` sola, hasta que Rodrigo
-    decida quitarlo. Después del Reboot, la versión del pie de la pantalla de
-    acceso tiene que ser la de la rama. El monitor de Actions
+    **Quién junta con `main`.** Los chats en la nube nunca juntan con `main`:
+    ni merge ni push. Claude Code puede juntar **solo** cuando Rodrigo lo pide en
+    ese mismo mensaje y dice en él que está frente al computador. Una aprobación
+    de un mensaje anterior, un "cuando termines" o un "después junta" no
+    alcanzan: si falta cualquiera de las dos cosas, Claude deja la rama lista y
+    avisa. Después del merge, Claude le pide a Rodrigo el Reboot y no da nada por
+    terminado hasta que él confirma que lo hizo. Con esa confirmación, Claude
+    corre `python monitor/revisar_app.py` contra la app real y le confirma a
+    Rodrigo dos cosas: que la pantalla de acceso cargó sin error y que la
+    versión del pie coincide con la de `main`. Si el monitor falla, se dice así,
+    con su salida, y se trata como incidente. El Reboot sigue siendo
+    obligatorio después de cada merge, aunque la app ya recargue `pipeline/`
+    sola, hasta que Rodrigo decida quitarlo. El monitor de Actions
     (`monitor_app.yml`) avisa por correo si la app muestra un error o corre una
     versión vieja. Ver INCIDENTES.md, 2026-12-10, y DECISIONES.md, "La app
     vuelve a cargar `pipeline/` sola".
@@ -142,7 +148,9 @@ La numeración no se cambia: otros documentos citan estas reglas por número.
     ```
 
     Después, avisar a Rodrigo el nombre de la rama, que las pruebas de Actions
-    estén en verde y qué revisar después del Reboot. El merge lo hace él.
+    estén en verde y qué revisar después del Reboot. Desde un chat en la nube el
+    merge nunca lo hace Claude: lo hace Rodrigo, o Claude Code en su computador
+    con las condiciones de la regla 10.
 
 ## Trabajo con Git en el computador de Rodrigo (Claude Code local)
 
@@ -159,13 +167,15 @@ centros.
 - **Flujo de un cambio:** rama, pruebas locales (regla 1 y 2), commit, push de
   la rama, esperar GitHub Actions en verde. Push de una rama que no es `main` no
   publica nada: se puede hacer sin pedir permiso aparte.
-- **Claude Code nunca junta con `main`** (regla 10): ni merge ni push a `main`,
-  aunque Rodrigo lo pida en la conversación. Prepara la rama hasta dejarla
-  lista: pruebas locales, commit, push de la rama, Actions en verde, y una nota
-  con qué revisar después del Reboot. El merge lo hace Rodrigo cuando está
-  frente al computador para hacer el Reboot en ese mismo momento y revisar la
-  app. Ver INCIDENTES.md, 2026-12-10: un merge sin Reboot dejó la app caída unas
-  5,5 horas.
+- **Juntar con `main` (regla 10).** Claude Code deja siempre la rama lista:
+  pruebas locales, commit, push de la rama, Actions en verde, y una nota con qué
+  revisar después del Reboot. Junta con `main` solo si Rodrigo lo pide en ese
+  mismo mensaje diciendo que está frente al computador; una aprobación anterior
+  o "cuando termines" no vale. Después del merge: push de `main`, Actions en
+  verde, pedirle el Reboot, esperar su confirmación, correr
+  `python monitor/revisar_app.py` y confirmarle que la app cargó y que la
+  versión del pie es la de `main`. Ver INCIDENTES.md, 2026-12-10: un merge sin
+  Reboot dejó la app caída unas 5,5 horas.
 - **Mensajes de commit:** PowerShell 5.1 corta los mensajes con comillas.
   Escribir el mensaje en un archivo temporal fuera del repo y usar
   `git commit -F <archivo>`.

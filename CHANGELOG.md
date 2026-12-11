@@ -8,6 +8,28 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 ## 2026-12-11
 
+- Nombre y período en los seis informes (Word, PPT y Excel de caracterización
+  y de seguimiento). A nivel país decían "en Servicio de Tratamiento, durante el
+  período RESUMEN · Febrero–Diciembre 2026": el país se buscaba en el texto de
+  la hoja "Resumen" y en el nombre del archivo, que no lo traen, y el período se
+  tomaba del título de esa hoja; si no se encontraba, se ponía "2025". Módulo
+  nuevo `pipeline/encabezado_informe.py`: el nombre sale de la columna `pais`
+  de la Base Wide ("Perú", "México CIJ"...; "los países participantes" si hay
+  más de uno) y el período, de las fechas de entrevista de TOP1 y TOP2, solo
+  con meses y años; vacío si no hay fechas. En un centro: "Ecuador · Centro
+  C01", sin raya. Los dos Excel suman nombre y período a la segunda fila del
+  encabezado. Las frases y los pies no dejan "()" ni "período ," si el período
+  queda vacío. `runner.py` pasa también el filtro de centro a los dos Excel,
+  que antes no lo recibían. 65 pruebas en `tests/test_encabezado_informe.py`,
+  con los seis informes en todos los países e instituciones.
+
+- `CLAUDE.md` (reglas 10, 11 y sección de Git) y `QALAT_ARRANQUE_CHAT.md`:
+  Claude Code puede juntar con `main` solo si Rodrigo lo pide en ese mismo
+  mensaje diciendo que está frente al computador. Después del merge pide el
+  Reboot y, con la confirmación, corre `monitor/revisar_app.py` contra la app y
+  confirma que cargó con la versión de `main`. Los chats en la nube nunca
+  juntan.
+
 - "Filtros para reportes analíticos" (`app.py`): el período por defecto va
   desde el mes del primer TOP del país o del centro elegido hasta el mes
   actual, y los años empiezan en el del primer TOP; antes partía en Ene de

@@ -145,6 +145,7 @@ def safe_mean(s):
 #   5. Metanfetamina va ANTES de Crack (cristal → Metanfetamina, no Crack)
 #   6. Descarta primera sustancia en entradas múltiples (split por / , + y)
 import re as _re
+from pipeline.encabezado_informe import encabezado_informe
 from pipeline.validacion_top import (
     categorias_pais, clasificar_sustancia, detectar_pais, es_flag_activo,
     etiqueta_sustancia, normalizar_sexo, RANGOS_ETARIOS,
@@ -308,10 +309,14 @@ def build_report(wb, d, N, DC):
     ws.column_dimensions['B'].width = 46
     for col in ['C','D','E','F']: ws.column_dimensions[col].width = 16
 
-    # Encabezado
+    # Encabezado. País o institución y período desde los datos de la Base Wide
+    # (pipeline/encabezado_informe.py).
+    _nombre, _periodo = encabezado_informe(d, FILTRO_CENTRO)
+    _sub = '  ·  '.join(x for x in (_nombre, _periodo,
+                                    f'Primera aplicación del instrumento TOP  ·  N = {N} pacientes') if x)
     for r, txt, bg, sz, bold in [
         (1, 'CARACTERIZACIÓN DE PACIENTES AL INGRESO  ·  TOP', C_DARK, 16, True),
-        (2, f'Primera aplicación del instrumento TOP  ·  N = {N} pacientes', C_MID, 10, False),
+        (2, _sub, C_MID, 10, False),
         (3, f'Base total: {N} pacientes  ·  % calculados sobre N válido de cada variable', C_LIGHT, 9, False)]:
         ws.merge_cells(f'B{r}:F{r}')
         c = ws[f'B{r}']; c.value = txt

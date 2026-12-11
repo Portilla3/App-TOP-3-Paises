@@ -141,7 +141,9 @@ def run_script(script_key, wide_path, filtro_centro=None):
     try:
         if script_key == 'caract_excel':
             from openpyxl import Workbook
-            mod = _load_mod(script_key, wide_path, out_path)
+            # El filtro de centro también llega al Excel, para que su encabezado
+            # diga de qué centro es (antes solo llegaba a los Word y PPT).
+            mod = _load_mod(script_key, wide_path, out_path, filtro_centro)
             d, N = mod.cargar_ingreso()
             DC = mod.detectar_columnas(d.columns.tolist())
             wb = Workbook()
@@ -150,7 +152,9 @@ def run_script(script_key, wide_path, filtro_centro=None):
 
         elif script_key == 'seg_excel':
             from openpyxl import Workbook
-            mod = _load_mod(script_key, wide_path, out_path)
+            # El filtro de centro también llega al Excel, para que su encabezado
+            # diga de qué centro es (antes solo llegaba a los Word y PPT).
+            mod = _load_mod(script_key, wide_path, out_path, filtro_centro)
             seg, N_total, N_seg, seg_tiempo = mod.cargar_datos()
             DC = mod.detectar_columnas(seg.columns.tolist())
             wb = Workbook()

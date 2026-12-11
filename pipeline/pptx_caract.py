@@ -14,6 +14,7 @@ from pptx.util import Inches, Pt, Emu
 from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN
 from pptx.util import Cm
+from pipeline.encabezado_informe import encabezado_informe
 from pipeline.validacion_top import (
     categorias_pais, clasificar_sustancia, columna_de_sustancia, detectar_pais,
     etiqueta_sustancia, normalizar_sexo, RANGOS_ETARIOS,
@@ -225,22 +226,6 @@ def cargar_datos():
         OUTPUT_FILE = os.environ.get('QALAT_OUT', '/home/claude/TOP_Presentacion_Caracterizacion.pptx')
     if FILTRO_CENTRO is None:
         FILTRO_CENTRO = os.environ.get('QALAT_CENTRO') or None
-    _pais = _detectar_pais(INPUT_FILE)
-    NOMBRE_SERVICIO = _pais if _pais else 'Servicio de Tratamiento'
-
-    _periodo_auto = None
-    try:
-        _rs = pd.read_excel(INPUT_FILE, sheet_name='Resumen', header=None)
-        for _, _row in _rs.iterrows():
-            for _v in _row.tolist():
-                if 'Período' in str(_v) or 'periodo' in str(_v).lower(): continue
-                if '–' in str(_v) or (' ' in str(_v) and any(
-                        m in str(_v) for m in ['Enero','Feb','Mar','Abr','May','Jun',
-                                               'Jul','Ago','Sep','Oct','Nov','Dic','2024','2025','2026'])):
-                    _periodo_auto = str(_v).strip(); break
-            if _periodo_auto: break
-    except: pass
-    PERIODO = _periodo_auto if _periodo_auto else '2025'
 
     df = pd.read_excel(INPUT_FILE, sheet_name=SHEET_NAME, header=1)
     df.columns = [str(c) for c in df.columns]
@@ -251,8 +236,12 @@ def cargar_datos():
                          'centro/ servicio','codigo centro'])), None)
     if FILTRO_CENTRO and _col_centro:
         df = df[df[_col_centro].astype(str).str.strip()==FILTRO_CENTRO].copy().reset_index(drop=True)
-        _pl = _detectar_pais(INPUT_FILE)
-        NOMBRE_SERVICIO = f'{_pl}  —  Centro {FILTRO_CENTRO}' if _pl else f'Centro {FILTRO_CENTRO}'
+
+    # País o institución y período, desde los datos de la Base Wide.
+
+    # Ver pipeline/encabezado_informe.py.
+
+    NOMBRE_SERVICIO, PERIODO = encabezado_informe(df, FILTRO_CENTRO)
 
     N  = len(df)
     # Un centro sin ningún TOP de ingreso dejaba N en cero y el cálculo de
@@ -538,7 +527,7 @@ def build_pptx(d):
     blank = prs.slide_layouts[6]  # layout en blanco
 
     titulo_base = f'Caracterización al Ingreso · {NOMBRE_SERVICIO}'
-    pie_txt = f'N = {d["N"]}  ·  {NOMBRE_SERVICIO}  ·  {PERIODO}'
+    pie_txt = '  ·  '.join(x for x in (f'N = {d["N"]}', NOMBRE_SERVICIO, PERIODO) if x)
 
     # ── SLIDE 1: PORTADA ──────────────────────────────────────────────────────
     sl = prs.slides.add_slide(blank)
