@@ -6,6 +6,32 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 ---
 
+## 2026-12-11
+
+- La app vuelve a cargar `pipeline/` sola cuando su código cambia, sin depender
+  del Reboot (INCIDENTES.md, 2026-12-10). Archivo nuevo `recarga_pipeline.py`:
+  huella del contenido de `pipeline/*.py`; si cambió, descarta los módulos
+  `pipeline.*` antes de importarlos, con un candado para que dos sesiones no
+  importen a medias. La primera vez en el proceso también descarta lo que ya
+  estuviera cargado, para cubrir el merge de este mismo cambio. `app.py` lo
+  lee desde el archivo en cada ejecución, importa `pipeline/` dentro del
+  candado, vacía `st.cache_data` al recargar, anota la recarga en el log y
+  muestra "Versión xxxxxxxxxx" en la pantalla de acceso. 9 pruebas en
+  `tests/test_recarga_pipeline.py`, entre ellas el caso del 10 de diciembre.
+  Probado además con la app real en local: sin el arreglo, cambiar los archivos
+  al merge `0b4c301` con la app corriendo da el mismo `ImportError`; con el
+  arreglo carga y el log dice "22 modulos descartados".
+
+- Monitor de la app: `.github/workflows/monitor_app.yml` corre
+  `monitor/revisar_app.py` en los minutos 7 y 37 de cada hora. Abre la
+  pantalla de acceso con Chromium sin pantalla (Playwright 1.66.0), sin iniciar
+  sesión ni usar secretos, y falla si ve un error de Streamlit o si la versión
+  del pie no es la de `main` 30 minutos después del último cambio. Reintenta
+  una vez a los 2 minutos antes de fallar. Pruebas en `tests/test_monitor.py`.
+
+- `CLAUDE.md`: Claude nunca junta con `main`, ni Code ni los chats en la nube
+  (reglas 10 y 11, sección de Git).
+
 ## 2026-12-10
 
 - Tarjetas de actividad: "Pacientes ingresados" (`metricas.py`,
@@ -80,11 +106,12 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
   `centro`; el texto libre deja el centro vacío y el envío se bloquea con "Elija
   el centro de la lista". Sin librerías externas; los links no cambian. Ver
   DECISIONES.md, "El selector de centros guarda solo el código".
-- Nombres: Ecuador, 46, planilla de Belén Estrella (MSP) del 17-nov-2026, con
+- Nombres: Ecuador, 46, planilla de la contraparte del MSP del 17-nov-2026, con
   SAI001788 corregido a "HOSPITAL ALBERTO CORREA CORNEJO" según su correo del
-  mismo día. México CIJ, 21, planilla de Diana Jiménez del 10-nov-2026.
-  México IMSS-Bienestar, planilla de Cinthia Arreola del 4-dic-2026. El
-  Salvador, nombres aprobados por Gloria Salinas el 8-dic-2026. Se quitaron
+  mismo día. México CIJ, 21, planilla de la contraparte de México CIJ del
+  10-nov-2026. México IMSS-Bienestar, planilla de la contraparte de
+  IMSS-Bienestar del 4-dic-2026. El Salvador, nombres aprobados por la
+  contraparte de El Salvador el 8-dic-2026. Se quitaron
   espacios sobrantes al final de dos nombres y las comillas dobles se escriben
   `&quot;` en el HTML. Ningún nombre pasa de 40 caracteres. Los códigos de cada
   planilla coinciden con los del formulario.
@@ -267,8 +294,8 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 - Datos, con autorización de Rodrigo: los 7 TOP de SLIMB000615 (Hospital
   Psiquiátrico de Sinaloa, IMSS-Bienestar) pasan de "en_tratamiento" a "ingreso",
-  según la respuesta del centro a la consulta de Cinthia ("¿Era ingreso?": Sí en
-  los 7). Ids 1361, 1362, 1646, 1647, 1648, 2258 y 2259; cada paciente tenía un
+  según la respuesta del centro a la consulta de la contraparte de
+  IMSS-Bienestar ("¿Era ingreso?": Sí en los 7). Ids 1361, 1362, 1646, 1647, 1648, 2258 y 2259; cada paciente tenía un
   solo TOP. Respaldo en `backup_sinaloa_etapa_20261027` (RLS, sin permisos),
   conteo 7 = actualizadas 7.
 

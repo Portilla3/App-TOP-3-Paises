@@ -949,6 +949,28 @@ ni el acceso de los centros, y se prefirió eso a no tener bloqueo.
 
 ## Arquitectura
 
+### La app vuelve a cargar `pipeline/` sola y un monitor la revisa cada 30 minutos
+**Regla.** `app.py` importa `pipeline/` dentro de `recarga_pipeline.pipeline_al_dia()`:
+si el contenido de los `.py` de `pipeline/` cambió desde la ejecución anterior,
+descarta de la memoria todos los módulos `pipeline.*` y vacía `st.cache_data`
+antes de importar. La huella corta se muestra en la pantalla de acceso
+("Versión xxxxxxxxxx"). `.github/workflows/monitor_app.yml` abre esa pantalla
+cada 30 minutos, sin iniciar sesión ni usar secretos, y falla si ve un error o
+si la versión no es la de `main` 30 minutos después del último cambio. El
+Reboot después de cada merge sigue siendo obligatorio (regla 10 de `CLAUDE.md`)
+hasta que Rodrigo decida quitarlo. Pruebas en `tests/test_recarga_pipeline.py`
+y `tests/test_monitor.py`.
+
+**Fundamento.** El "Updated app!" de Streamlit trae los archivos nuevos pero
+deja en memoria los módulos de `pipeline/` ya cargados. Pasó tres veces
+(INCIDENTES.md, 2026-10-30, 2026-11-01 y 2026-12-10); la tercera dejó la app
+caída unas 5,5 horas y nadie se enteró hasta que un país escribió. Tres reglas
+seguidas sobre el Reboot no lo evitaron, porque dependen de acordarse. Los
+Word, PowerPoint y Excel no tenían el problema: se generan en un proceso aparte
+que arranca de cero.
+
+*2026-12-11*
+
 ### No se renombran las claves del runner
 **Regla.** Las claves `pdf_caract` y `pdf_seg` se mantienen, aunque apunten a
 `word_caract.py` y `word_seg.py`.

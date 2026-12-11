@@ -1,7 +1,8 @@
 # QALAT · Incidentes en producción
 
 Lo que se rompió estando en uso, con su causa, su arreglo y lo que se aprendió.
-Se escribe el mismo día del incidente.
+Se escribe el mismo día del incidente. No se nombra a personas de los países:
+se usa el cargo, por ejemplo "la contraparte de México CIJ".
 
 Un incidente entra acá cuando afectó a un usuario, aunque el arreglo haya sido
 de una línea. Los defectos encontrados en revisión, que nadie alcanzó a sufrir,
@@ -11,6 +12,60 @@ Formato de cada entrada: quién avisó, síntoma, causa, arreglo con su commit,
 costo asumido y lección. La lección es la parte que sirve; lo demás es registro.
 
 ---
+
+## 2026-12-10 · La app TOP cayó unas 5 h 36 min por no reiniciar después del merge `0b4c301` · tercera vez con la misma causa · cerrado el mismo día
+
+**Quién avisó.** La contraparte de México CIJ, por WhatsApp a Rodrigo a las
+16:51 hora de Chile: desde la mañana no podían entrar. Estaban en medio de una
+capacitación con sus unidades para entregarles las claves.
+
+**Síntoma.** La app TOP no cargaba ni la pantalla de acceso, para todos los
+países. Error en el log de Streamlit:
+`ImportError: cannot import name 'ingresos_fuera_de_linea_base' from 'pipeline.validacion_top'`.
+
+**Duración.** Unas 5 h 36 min. Inicio aproximado a las 11:18 hora de Chile
+(14:18 UTC), con el merge `0b4c301`: la primera sesión nueva después del merge
+ya fallaba. La hora exacta del primer error queda en el log de Streamlit y no
+se revisó. Término a las 16:54 hora de Chile (19:54 UTC, según el log), con el
+Reboot.
+
+**Causa.** El merge `0b4c301` (TOP versión 2 en los reportes, 10 de diciembre,
+11:18 hora de Chile) agregó `pipeline/panel/fuera_linea_base.py`, que importa una
+función nueva de `pipeline/validacion_top.py`. Streamlit trajo los archivos con
+el "Updated app!", pero `validacion_top` ya estaba cargado en memoria en su
+versión vieja, sin esa función. Después del merge no se hizo el Reboot de la
+regla 10.
+
+**Arreglo.** Reboot de la app desde share.streamlit.io a las 16:54 hora de
+Chile, hecho por Claude desde el Chrome de Rodrigo. A las 16:55 la pantalla de
+acceso cargó normal. No hubo que cambiar código.
+
+**Costo.** Ninguno en los datos: los formularios TOP están en GitHub Pages, no
+dependen de la app y siguieron funcionando. Durante la caída ningún país pudo
+entrar a la plataforma a ver su panel ni descargar reportes. El costo visible
+fue para México CIJ, que tenía ese día una capacitación con sus unidades para
+entregar claves y no pudo usar la app. Pasaron unas 5,5 horas antes de que
+alguien avisara: nada lo detectó antes.
+
+**Es la misma causa por tercera vez.**
+
+| Fecha | Qué quedó viejo en memoria | Cómo se vio | Duración |
+|---|---|---|---|
+| 2026-10-30 | `pipeline/wide_top.py` | La Base Wide salió sin la hoja nueva, sin error | Un día |
+| 2026-11-01 | `pipeline.panel.*` | `KeyError` en la sesión abierta | 5 minutos |
+| 2026-12-10 | `pipeline/validacion_top.py` | `ImportError`, app caída para todos | Unas 5 h 36 min |
+
+En las tres, Streamlit trajo los archivos nuevos y volvió a correr `app.py`, pero
+siguió usando módulos de `pipeline/` ya cargados en memoria. Lo que cambia es
+cuánto se nota: la primera vez no dio error y la tercera tumbó la app.
+
+**Lección.** Tres reglas seguidas sobre lo mismo (regla 10, "subir y reiniciar
+seguidos", y la de esta entrada) no evitaron que se repitiera, porque todas
+dependen de que alguien se acuerde del Reboot. La causa hay que sacarla del
+código: que la app detecte que `pipeline/` cambió y lo vuelva a cargar sola, y
+que un monitor avise si la app muestra un error. Mientras eso no esté en
+producción, rige la regla de `CLAUDE.md`: no se junta con `main` si Rodrigo no
+está frente al computador para hacer el Reboot en ese mismo momento.
 
 ## 2026-10-30 · La hoja nueva de la Base Wide no llegó a la app pese al "Updated app!" · cerrado el 2026-10-31
 
@@ -425,8 +480,8 @@ septiembre de 2026. No se parchó: se eliminó el módulo entero por la decisió
 
 ## 2026-09-09 · Reportes caídos en Ecuador
 
-**Avisó** Belén Estrella, Ministerio de Salud de Ecuador, el 3 y de nuevo el 9
-de septiembre.
+**Avisó** la contraparte del Ministerio de Salud de Ecuador, el 3 y de nuevo el
+9 de septiembre.
 
 **Síntoma.** La descarga de reportes fallaba en algunos centros, con tres
 mensajes distintos: `TypeError: '>' not supported between instances of
@@ -484,7 +539,7 @@ y 34 centros, sin ninguna excepción técnica. Las 102 pruebas de
 
 ## 2026-09-08 · Las cuatro apps caídas
 
-**Avisó** Gloria, El Salvador. La caída venía desde el fin de semana.
+**Avisó** la contraparte de El Salvador. La caída venía desde el fin de semana.
 
 **Síntoma.** "Oh no. Error running app", y en el log "Error installing
 requirements". El contenedor nunca levantaba.
