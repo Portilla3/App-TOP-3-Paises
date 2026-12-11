@@ -1,7 +1,8 @@
 # QALAT · Incidentes en producción
 
 Lo que se rompió estando en uso, con su causa, su arreglo y lo que se aprendió.
-Se escribe el mismo día del incidente.
+Se escribe el mismo día del incidente. No se nombra a personas de los países:
+se usa el cargo, por ejemplo "la contraparte de México CIJ".
 
 Un incidente entra acá cuando afectó a un usuario, aunque el arreglo haya sido
 de una línea. Los defectos encontrados en revisión, que nadie alcanzó a sufrir,
@@ -14,8 +15,8 @@ costo asumido y lección. La lección es la parte que sirve; lo demás es regist
 
 ## 2026-12-10 · La app TOP cayó unas 5 h 36 min por no reiniciar después del merge `0b4c301` · tercera vez con la misma causa · cerrado el mismo día
 
-**Quién avisó.** Diana, de México CIJ, por WhatsApp a Rodrigo a las 16:51 hora
-de Chile: desde la mañana no podían entrar. Estaban en medio de una
+**Quién avisó.** La contraparte de México CIJ, por WhatsApp a Rodrigo a las
+16:51 hora de Chile: desde la mañana no podían entrar. Estaban en medio de una
 capacitación con sus unidades para entregarles las claves.
 
 **Síntoma.** La app TOP no cargaba ni la pantalla de acceso, para todos los
@@ -479,8 +480,8 @@ septiembre de 2026. No se parchó: se eliminó el módulo entero por la decisió
 
 ## 2026-09-09 · Reportes caídos en Ecuador
 
-**Avisó** Belén Estrella, Ministerio de Salud de Ecuador, el 3 y de nuevo el 9
-de septiembre.
+**Avisó** la contraparte del Ministerio de Salud de Ecuador, el 3 y de nuevo el
+9 de septiembre.
 
 **Síntoma.** La descarga de reportes fallaba en algunos centros, con tres
 mensajes distintos: `TypeError: '>' not supported between instances of
@@ -538,7 +539,7 @@ y 34 centros, sin ninguna excepción técnica. Las 102 pruebas de
 
 ## 2026-09-08 · Las cuatro apps caídas
 
-**Avisó** Gloria, El Salvador. La caída venía desde el fin de semana.
+**Avisó** la contraparte de El Salvador. La caída venía desde el fin de semana.
 
 **Síntoma.** "Oh no. Error running app", y en el log "Error installing
 requirements". El contenedor nunca levantaba.

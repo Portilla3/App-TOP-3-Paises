@@ -117,20 +117,28 @@ La numeración no se cambia: otros documentos citan estas reglas por número.
     `pipeline/`. Ver INCIDENTES.md, 2026-10-30. Antes de reiniciar, las pruebas
     automáticas de GitHub (pestaña Actions) tienen que estar en verde para ese
     commit. Ver DECISIONES.md, "Las versiones se fijan exactas". Subir y
-    reiniciar van seguidos, sin dejar pasar tiempo entre uno y otro: no se
-    junta con `main` si Rodrigo no está frente al computador para reiniciar en
-    ese momento. Ver INCIDENTES.md, 2026-12-10.
+    reiniciar van seguidos, sin dejar pasar tiempo entre uno y otro.
+    **Claude nunca junta con `main`, sin excepciones**: ni Claude Code ni los
+    chats en la nube, ni merge ni push a `main`, aunque se le pida en la
+    conversación. Claude prepara la rama y el merge lo hace Rodrigo cuando puede
+    hacer el Reboot y revisar la app. El Reboot sigue siendo obligatorio después
+    de cada merge, aunque la app ya recargue `pipeline/` sola, hasta que Rodrigo
+    decida quitarlo. Ver INCIDENTES.md, 2026-12-10.
 11. *(Solo chats en la nube.)* En el contenedor de Claude, `git push` con el
     token dentro de la URL falla con "unexpected disconnect while reading
     sideband packet". No es el token: el proxy del contenedor hace que el `POST`
     final salga sin credencial y GitHub responde 401. Se resuelve mandando la
-    credencial como cabecera explícita:
+    credencial como cabecera explícita. El push va siempre a una rama propia,
+    nunca a `main` (regla 10):
 
     ```
     AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
     git -c http.extraHeader="Authorization: Basic $AUTH" \
-        push https://github.com/Portilla3/App-TOP-3-Paises.git HEAD:main
+        push https://github.com/Portilla3/App-TOP-3-Paises.git HEAD:refs/heads/docs/nombre-de-la-rama
     ```
+
+    Después, avisar a Rodrigo el nombre de la rama, que las pruebas de Actions
+    estén en verde y qué revisar después del Reboot. El merge lo hace él.
 
 ## Trabajo con Git en el computador de Rodrigo (Claude Code local)
 
@@ -147,12 +155,13 @@ centros.
 - **Flujo de un cambio:** rama, pruebas locales (regla 1 y 2), commit, push de
   la rama, esperar GitHub Actions en verde. Push de una rama que no es `main` no
   publica nada: se puede hacer sin pedir permiso aparte.
-- **Juntar con `main` (merge y push de `main`) requiere autorización explícita
-  de Rodrigo en esa conversación.** Va seguido del Reboot de la regla 10.
-  **No se junta con `main` si Rodrigo no está frente al computador para hacer el
-  Reboot en ese mismo momento** y mirar la app después. Si no está, la rama
-  espera. Ver INCIDENTES.md, 2026-12-10: un merge sin Reboot dejó la app caída
-  unas 5,5 horas.
+- **Claude Code nunca junta con `main`** (regla 10): ni merge ni push a `main`,
+  aunque Rodrigo lo pida en la conversación. Prepara la rama hasta dejarla
+  lista: pruebas locales, commit, push de la rama, Actions en verde, y una nota
+  con qué revisar después del Reboot. El merge lo hace Rodrigo cuando está
+  frente al computador para hacer el Reboot en ese mismo momento y revisar la
+  app. Ver INCIDENTES.md, 2026-12-10: un merge sin Reboot dejó la app caída unas
+  5,5 horas.
 - **Mensajes de commit:** PowerShell 5.1 corta los mensajes con comillas.
   Escribir el mensaje en un archivo temporal fuera del repo y usar
   `git commit -F <archivo>`.
