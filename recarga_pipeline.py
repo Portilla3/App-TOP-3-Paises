@@ -34,6 +34,12 @@ def huella(carpeta):
 
     Usa el contenido y no la fecha de los archivos: una fecha nueva con el
     mismo contenido no recarga nada.
+
+    Los fines de línea de Windows (CRLF) se cuentan como los de Linux (LF). Un
+    clon en Windows con `core.autocrlf` tiene los mismos archivos con CRLF y,
+    sin esto, da otra huella que la del servidor: el 2026-12-11 dio
+    `c3264b2ef5` en vez de `06e5da4bd3`. El servidor, el monitor y las pruebas
+    llaman a esta misma función y dan el mismo número en cualquier equipo.
     """
     carpeta = Path(carpeta)
     h = hashlib.sha256()
@@ -42,7 +48,7 @@ def huella(carpeta):
             continue
         h.update(ruta.relative_to(carpeta).as_posix().encode('utf-8'))
         h.update(b'\0')
-        h.update(ruta.read_bytes())
+        h.update(ruta.read_bytes().replace(b'\r\n', b'\n'))
         h.update(b'\0')
     return h.hexdigest()
 

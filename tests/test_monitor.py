@@ -80,3 +80,17 @@ def test_el_monitor_corre_cada_30_minutos_con_playwright_fijo():
     assert len(minutos) == 2 and abs(int(minutos[1]) - int(minutos[0])) == 30
     assert re.search(r'playwright==[0-9]+\.[0-9]+\.[0-9]+', flujo)
     assert 'ref: main' in flujo
+
+
+def test_el_monitor_calcula_la_version_con_la_misma_funcion_que_el_servidor():
+    """La versión de main que el monitor compara con el pie sale de
+    `recarga_pipeline.huella`, la misma función que usa app.py para el pie. Si
+    alguien le da al monitor un cálculo propio, los dos números pueden no
+    coincidir (2026-12-11, `c3264b2ef5` contra `06e5da4bd3`)."""
+    import recarga_pipeline
+    assert m.recarga_pipeline is recarga_pipeline
+    codigo = _leer('monitor', 'revisar_app.py')
+    assert "recarga_pipeline.huella(RAIZ / 'pipeline')" in codigo
+    app = _leer('app.py')
+    assert "pipeline_al_dia(os.path.join(_RAIZ, 'pipeline'))" in app
+    assert "st.caption(f'Versión {_pipeline_version.corta}')" in app
