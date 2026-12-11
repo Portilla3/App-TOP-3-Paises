@@ -1,0 +1,40 @@
+# Abre la app TOP cada 30 minutos con un navegador sin pantalla y falla si ve un
+# error o si la app corre una versión de pipeline/ distinta de main. Si falla,
+# GitHub avisa por correo. Ver monitor/revisar_app.py e INCIDENTES.md,
+# 2026-12-10.
+#
+# Sin secretos: solo mira la pantalla de acceso, nunca inicia sesión y no ve
+# datos de pacientes. El registro es público: no guarda capturas.
+name: Monitor de la app TOP
+
+on:
+  schedule:
+    # Minutos 7 y 37 de cada hora, fuera de la hora en punto, cuando GitHub
+    # más atrasa las ejecuciones programadas.
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monitor-app
+  cancel-in-progress: false
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Instalar el navegador
+        run: |
+          python -m pip install playwright==1.66.0
+          python -m playwright install --with-deps chromium
+      - name: Revisar la app
+        run: python monitor/revisar_app.py

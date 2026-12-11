@@ -13,24 +13,44 @@ import tempfile, os, sys
 from io import BytesIO
 from datetime import datetime
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from pipeline.wide_top import procesar_wide
-from pipeline.runner   import run_script, run_paquetes_centros, es_falta_de_datos
-from pipeline.panel.data import cargar_datos_pais, invalidar_cache_pais
-from pipeline.panel     import metricas    as panel_metricas
-from pipeline.panel     import semaforo    as panel_semaforo
-from pipeline.panel     import mensuales   as panel_mensuales
-from pipeline.panel     import ranking     as panel_ranking
-from pipeline.panel     import continuidad as panel_continuidad
-from pipeline.panel     import semaforo_seguimiento as panel_semaforo_seg
-from pipeline.panel     import piramide       as panel_piramide
-from pipeline.panel     import fuera_linea_base as panel_fuera_lb
-from pipeline.panel     import sustancia      as panel_sustancia
-from pipeline.panel     import dias_consumo   as panel_dias_consumo
-from pipeline.panel     import transgresion   as panel_transgresion
-from pipeline.panel     import avance_centros as panel_avance_centros
-from pipeline.panel     import edad           as panel_edad
-from pipeline.panel     import salud          as panel_salud
+_RAIZ = os.path.dirname(os.path.abspath(__file__))
+if _RAIZ not in sys.path:
+    sys.path.insert(0, _RAIZ)
+
+# Si pipeline/ cambió desde la ejecución anterior (merge sin Reboot), se
+# descartan sus módulos viejos antes de importarlos. Ver recarga_pipeline.py e
+# INCIDENTES.md, 2026-12-10. Las importaciones van dentro del candado para que
+# ninguna sesión importe a medias mientras otra descarta. recarga_pipeline.py se
+# lee desde el archivo en cada ejecución, así que tampoco queda viejo.
+import importlib.util
+_spec = importlib.util.spec_from_file_location(
+    '_qalat_recarga_pipeline', os.path.join(_RAIZ, 'recarga_pipeline.py'))
+_recarga = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_recarga)
+with _recarga.pipeline_al_dia(os.path.join(_RAIZ, 'pipeline')) as _pipeline_version:
+    from pipeline.wide_top import procesar_wide
+    from pipeline.runner   import run_script, run_paquetes_centros, es_falta_de_datos
+    from pipeline.panel.data import cargar_datos_pais, invalidar_cache_pais
+    from pipeline.panel     import metricas    as panel_metricas
+    from pipeline.panel     import semaforo    as panel_semaforo
+    from pipeline.panel     import mensuales   as panel_mensuales
+    from pipeline.panel     import ranking     as panel_ranking
+    from pipeline.panel     import continuidad as panel_continuidad
+    from pipeline.panel     import semaforo_seguimiento as panel_semaforo_seg
+    from pipeline.panel     import piramide       as panel_piramide
+    from pipeline.panel     import fuera_linea_base as panel_fuera_lb
+    from pipeline.panel     import sustancia      as panel_sustancia
+    from pipeline.panel     import dias_consumo   as panel_dias_consumo
+    from pipeline.panel     import transgresion   as panel_transgresion
+    from pipeline.panel     import avance_centros as panel_avance_centros
+    from pipeline.panel     import edad           as panel_edad
+    from pipeline.panel     import salud          as panel_salud
+if _pipeline_version.recargado:
+    # Lo cacheado se calculó con el código viejo.
+    st.cache_data.clear()
+    print(f'[recarga_pipeline] pipeline/ recargado: '
+          f'{(_pipeline_version.anterior or "sin huella")[:10]} -> {_pipeline_version.corta} '
+          f'({_pipeline_version.descartados} modulos descartados)', flush=True)
 
 NAVY='#1F3864'; MID='#2E75B6'; ACCENT='#00B0F0'
 ORANGE='#C8590A'; RED='#C00000'; GREEN='#538135'; WHITE='#FFFFFF'
@@ -779,6 +799,9 @@ def _mostrar_login():
 
 if not st.session_state.get('autenticado', False):
     _mostrar_login()
+    # Versión de pipeline/ que está corriendo. La lee el monitor de GitHub
+    # Actions (monitor/revisar_app.py) para saber si la app corre código viejo.
+    st.caption(f'Versión {_pipeline_version.corta}')
     st.stop()
 
 

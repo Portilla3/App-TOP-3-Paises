@@ -123,7 +123,11 @@ La numeración no se cambia: otros documentos citan estas reglas por número.
     conversación. Claude prepara la rama y el merge lo hace Rodrigo cuando puede
     hacer el Reboot y revisar la app. El Reboot sigue siendo obligatorio después
     de cada merge, aunque la app ya recargue `pipeline/` sola, hasta que Rodrigo
-    decida quitarlo. Ver INCIDENTES.md, 2026-12-10.
+    decida quitarlo. Después del Reboot, la versión del pie de la pantalla de
+    acceso tiene que ser la de la rama. El monitor de Actions
+    (`monitor_app.yml`) avisa por correo si la app muestra un error o corre una
+    versión vieja. Ver INCIDENTES.md, 2026-12-10, y DECISIONES.md, "La app
+    vuelve a cargar `pipeline/` sola".
 11. *(Solo chats en la nube.)* En el contenedor de Claude, `git push` con el
     token dentro de la URL falla con "unexpected disconnect while reading
     sideband packet". No es el token: el proxy del contenedor hace que el `POST`
