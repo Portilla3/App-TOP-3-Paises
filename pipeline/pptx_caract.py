@@ -14,7 +14,7 @@ from pptx.util import Inches, Pt, Emu
 from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN
 from pptx.util import Cm
-from pipeline.encabezado_informe import encabezado_informe
+from pipeline.encabezado_informe import encabezado_informe, periodo_titulo
 from pipeline.validacion_top import (
     categorias_pais, clasificar_sustancia, columna_de_sustancia, detectar_pais,
     etiqueta_sustancia, normalizar_sexo, RANGOS_ETARIOS,
@@ -536,7 +536,7 @@ def build_pptx(d):
     add_txt(sl, 'Caracterización', 0.25, 1.5, 3.2, 0.7, size=22, bold=True, color=C_WHITE)
     add_txt(sl, 'Ingreso a Tratamiento · TOP', 0.25, 2.3, 3.2, 0.5, size=12, color=C_LIGHT)
     add_txt(sl, NOMBRE_SERVICIO.upper(), 0.25, 3.1, 3.2, 0.6, size=13, bold=True, color=C_WHITE)
-    add_txt(sl, PERIODO, 0.25, 3.75, 3.2, 0.4, size=11, color=C_LIGHT)
+    add_txt(sl, periodo_titulo(PERIODO), 0.25, 3.75, 3.2, 0.4, size=11, color=C_LIGHT)
     add_txt(sl, f'N = {d["N"]} personas al ingreso', 0.25, 4.3, 3.2, 0.4, size=10, color=C_LIGHT)
     add_txt(sl, 'Monitoreo de Resultados\nde Tratamiento', 4.5, 2.2, 5.2, 1.0,
             size=16, bold=True, color=C_DARK, align=PP_ALIGN.LEFT)

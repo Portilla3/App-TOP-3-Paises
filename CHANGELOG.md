@@ -8,6 +8,18 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 ## 2026-12-11
 
+- Período e instituciones en los seis informes, sobre el arreglo de nombre y
+  período del mismo día. El período se escribe como texto corrido: "febrero a
+  diciembre de 2026", "marzo de 2026", "noviembre de 2025 a febrero de 2026",
+  en vez de "Febrero–Diciembre 2026". La frase del Word de caracterización
+  dice "durante el período de febrero a diciembre de 2026"; las portadas del
+  Word y del PPT lo llevan con mayúscula inicial (`periodo_titulo()`). Las
+  tres instituciones de México se nombran por la institución: "CIJ (México)",
+  "Monte Fénix (México)" y "Mahanaim (México)", en vez del nombre del perfil
+  ("México Monte Fénix"). La tabla está en `NOMBRE_EN_INFORME`, en
+  `pipeline/encabezado_informe.py`. Pruebas en
+  `tests/test_encabezado_informe.py`.
+
 - Nombre y período en los seis informes (Word, PPT y Excel de caracterización
   y de seguimiento). A nivel país decían "en Servicio de Tratamiento, durante el
   período RESUMEN · Febrero–Diciembre 2026": el país se buscaba en el texto de
