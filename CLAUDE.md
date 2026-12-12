@@ -143,8 +143,9 @@ La numeración no se cambia: otros documentos citan estas reglas por número.
     así, con su salida, y se trata como incidente. El Reboot sigue siendo
     obligatorio después de cada merge, aunque la app ya recargue `pipeline/`
     sola, hasta que Rodrigo decida quitarlo. El monitor de Actions también corre
-    solo cada 30 minutos y avisa por correo si la app muestra un error o corre
-    una versión vieja. Ver INCIDENTES.md, 2026-12-10, y DECISIONES.md, "La app
+    solo después de cada push a `main` y cada 30 minutos, y avisa por correo si
+    la app muestra un error o si 35 minutos después de publicar sigue con la
+    versión vieja. Ver INCIDENTES.md, 2026-12-10, y DECISIONES.md, "La app
     vuelve a cargar `pipeline/` sola".
 11. *(Solo chats en la nube.)* En el contenedor de Claude, `git push` con el
     token dentro de la URL falla con "unexpected disconnect while reading

@@ -646,6 +646,12 @@ disminución o aumento, de modo que esas dos categorías quedan sobredimensionad
 respecto de lo que informaría el estándar. Por eso los rótulos no hablan de
 mejoría.
 
+**Alcance (2026-12-12).** Esta regla es para la clasificación del cambio por
+paciente (Abstinencia, Disminuyó, Sin cambio, Aumentó). No aplica a la columna
+"Cambio" del Excel de seguimiento, que compara promedios o porcentajes del grupo
+y dice "Mejora" o "Empeora" (ver "Los informes de seguimiento dicen 'Mejora' o
+'Empeora', no flechas", 2026-12-12).
+
 *2026-09-01*
 
 ### En sustancia principal entran todos con sus ceros; en cualquier sustancia solo los consumidores
@@ -1007,8 +1013,14 @@ si el contenido de los `.py` de `pipeline/` cambió desde la ejecución anterior
 descarta de la memoria todos los módulos `pipeline.*` y vacía `st.cache_data`
 antes de importar. La huella corta se muestra en la pantalla de acceso
 ("Versión xxxxxxxxxx"). `.github/workflows/monitor_app.yml` abre esa pantalla
-cada 30 minutos, sin iniciar sesión ni usar secretos, y falla si ve un error o
-si la versión no es la de `main` 30 minutos después del último cambio. El
+sin iniciar sesión ni usar secretos, y falla si ve un error o si la versión no
+es la de `main` 30 minutos después de publicada. Corre después de cada push a
+`main`: mira a los 5 minutos y cada 5, y falla si a los 35 sigue la versión
+vieja. También cada 30 minutos, como respaldo. El plazo se cuenta desde que el
+commit llegó a `main`, no desde la fecha del commit, porque con el merge en dos
+pasos el commit puede publicarse horas después de creado (2026-12-12). GitHub
+se salta muchas ejecuciones programadas (el 2026-12-11 corrió una vez en 24
+horas), pero no las de un push. El
 Reboot después de cada merge sigue siendo obligatorio (regla 10 de `CLAUDE.md`)
 hasta que Rodrigo decida quitarlo. Pruebas en `tests/test_recarga_pipeline.py`
 y `tests/test_monitor.py`.

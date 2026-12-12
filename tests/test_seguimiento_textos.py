@@ -134,3 +134,14 @@ def test_el_word_generado_no_tiene_flechas_de_mejora(con_un_seguimiento_temprano
     cambio = r'\((?:(?:mejoró|empeoró) de [0-9.]+ a [0-9.]+|sin cambio)\)'
     assert re.search(r'Mayor mejora en [^(]+' + cambio, texto)
     assert re.search(r'Lugar estable: [0-9.]+% al ingreso → [0-9.]+% al seguimiento ' + cambio, texto)
+
+
+def test_el_indice_de_cambio_fiable_no_aplica_a_la_columna_cambio_del_excel():
+    """DECISIONES.md tiene las dos reglas: los rótulos por paciente no hablan de
+    mejoría, y la columna "Cambio" del Excel dice "Mejora" o "Empeora". La
+    primera tiene que decir que no aplica a la segunda (2026-12-12)."""
+    with open(os.path.join(RAIZ, 'DECISIONES.md'), encoding='utf-8') as f:
+        texto = f.read()
+    ini = texto.index('### No se implementa el índice de cambio fiable')
+    entrada = texto[ini:texto.index('\n### ', ini + 1)]
+    assert 'No aplica a la columna\n"Cambio" del Excel de seguimiento' in entrada

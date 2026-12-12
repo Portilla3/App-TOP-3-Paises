@@ -8,6 +8,15 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 ## 2026-12-12
 
+- Monitor de la app (`monitor/revisar_app.py`, `monitor_app.yml`): corre
+  también después de cada push a `main` (`--tras-publicar`). Mira a los 5
+  minutos y cada 5 hasta ver la versión nueva; falla si a los 35 sigue la vieja
+  (falta el Reboot) o si hay un error en pantalla que se repite. El plazo para
+  desplegar se cuenta desde que el commit llegó a `main` (primera ejecución de
+  Actions en `main` para ese commit, o `pushed_at` del push), no desde la fecha
+  del commit. Cola de ejecución separada para los push y el horario. Seis
+  pruebas nuevas en `tests/test_monitor.py`. DECISIONES.md: el índice de
+  cambio fiable no aplica a la columna "Cambio" del Excel.
 - Word de seguimiento, sección 4.1: "Mayor mejora en …" nombra la dimensión de
   salud que más subió entre TOP 1 y TOP 2. Antes elegía la de promedio más alto
   en TOP 2 y podía escribir "Mayor mejora en Salud Física (empeoró de 15.0 a
