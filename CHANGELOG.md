@@ -20,9 +20,9 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 - CLAUDE.md, regla 10: el merge a `main` va en dos pasos. Con "junta", Claude
   junta, corre la suite y sube el resultado a la rama sin tocar `main` ("listo,
   solo falta publicar"); con "publica, estoy frente al computador", sube ese
-  commit a `main` y pide el Reboot. Vale también para los chats en la nube, que
-  revisan la app con el monitor de Actions. Reglas 11 y el apartado de Git y
-  `QALAT_ARRANQUE_CHAT.md` ajustados.
+  commit a `main` y pide el Reboot. Los chats en la nube solo hacen el primer
+  paso: publicar en `main` queda para Claude Code en el computador de Rodrigo.
+  Apartado de Git y `QALAT_ARRANQUE_CHAT.md` ajustados.
 
 ## 2026-12-11
 

@@ -78,8 +78,9 @@ junta y prueba sin publicar ("listo, solo falta publicar"); con "publica, estoy
 frente al computador", sube a `main`, le pide el Reboot y, cuando él lo
 confirma, revisa la app con el monitor y le confirma que cargó con la versión
 de `main`. Así Rodrigo no espera frente al computador mientras corren las
-pruebas. Los chats en la nube también pueden publicar: no llegan a la app
-(regla 9), pero el monitor de Actions sí, y se corre desde GitHub.
+pruebas. Los chats en la nube pueden hacer el primer paso, pero nunca publican:
+publicar queda solo para Claude Code en el computador de Rodrigo, que puede
+correr el monitor contra la app (la nube no llega a ella, regla 9).
 
 **Por qué la regla 4 menciona a Rodrigo.** El 2 de septiembre, dos de tres
 diagnósticos escritos resultaron falsos al medirlos. El 9 de septiembre, dos

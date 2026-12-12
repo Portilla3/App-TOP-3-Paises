@@ -119,25 +119,27 @@ La numeración no se cambia: otros documentos citan estas reglas por número.
     commit. Ver DECISIONES.md, "Las versiones se fijan exactas". Subir y
     reiniciar van seguidos, sin dejar pasar tiempo entre uno y otro.
     **Quién junta con `main`: en dos pasos.** Así Rodrigo no espera frente al
-    computador mientras corren las pruebas. Vale para Claude Code y para los
-    chats en la nube.
+    computador mientras corren las pruebas. El paso 1 lo puede hacer Claude Code
+    o un chat en la nube; el paso 2, solo Claude Code en el computador de
+    Rodrigo. **Un chat en la nube nunca publica en `main`**: ni merge ni push,
+    aunque Rodrigo diga la frase del paso 2. Si se la dice, responde que hay que
+    publicar desde Claude Code en su computador.
     1. **"Junta".** Claude junta la rama con el `main` más reciente en su copia
        y corre la suite completa. Sube el resultado a la misma rama, nunca a
        `main`: así Actions prueba justo lo que se va a publicar, y el trabajo no
        se pierde si el contenedor de la nube se reinicia. Con la suite y Actions
        en verde, avisa: "listo, solo falta publicar". Este paso no publica nada.
-    2. **"Publica, estoy frente al computador".** Solo con esa frase, en ese
-       mismo mensaje, Claude sube a `main` el mismo commit del paso 1, sin
-       cambios. Si `main` avanzó entre medio, vuelve al paso 1 y avisa. Una
+    2. **"Publica, estoy frente al computador".** Solo en Claude Code en el
+       computador de Rodrigo, y solo con esa frase en ese mismo mensaje, Claude
+       sube a `main` el mismo commit del paso 1, sin cambios. Si `main` avanzó
+       entre medio, vuelve al paso 1 y avisa. Una
        aprobación de un mensaje anterior, un "cuando termines" o un "publica"
        sin decir que está frente al computador no alcanzan.
     Después de publicar, Claude le pide a Rodrigo el Reboot y no da nada por
     terminado hasta que él confirma que lo hizo. Con esa confirmación, Claude
-    revisa la app real con el monitor: `python monitor/revisar_app.py` en el
-    computador de Rodrigo, o el monitor de Actions (`monitor_app.yml`, "Run
-    workflow") desde un chat en la nube, que no llega a `streamlit.app` (regla
-    9). Le confirma dos cosas: que la pantalla de acceso cargó sin error y que
-    la versión del pie coincide con la de `main`. Si el monitor falla, se dice
+    corre `python monitor/revisar_app.py` contra la app real y le confirma dos
+    cosas: que la pantalla de acceso cargó sin error y que la versión del pie
+    coincide con la de `main`. Si el monitor falla, se dice
     así, con su salida, y se trata como incidente. El Reboot sigue siendo
     obligatorio después de cada merge, aunque la app ya recargue `pipeline/`
     sola, hasta que Rodrigo decida quitarlo. El monitor de Actions también corre
@@ -148,8 +150,8 @@ La numeración no se cambia: otros documentos citan estas reglas por número.
     token dentro de la URL falla con "unexpected disconnect while reading
     sideband packet". No es el token: el proxy del contenedor hace que el `POST`
     final salga sin credencial y GitHub responde 401. Se resuelve mandando la
-    credencial como cabecera explícita. El push va a una rama propia; a `main`
-    solo en el paso 2 de la regla 10:
+    credencial como cabecera explícita. El push va siempre a una rama propia,
+    nunca a `main` (regla 10):
 
     ```
     AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
@@ -158,8 +160,9 @@ La numeración no se cambia: otros documentos citan estas reglas por número.
     ```
 
     Después, avisar a Rodrigo el nombre de la rama, que las pruebas de Actions
-    estén en verde y qué revisar después del Reboot. El merge sigue los dos
-    pasos de la regla 10.
+    estén en verde y qué revisar después del Reboot. Desde la nube, Claude
+    puede hacer el paso 1 de la regla 10 (juntar en la rama y probar); publicar
+    en `main` lo hace solo Claude Code en el computador de Rodrigo.
 
 ## Trabajo con Git en el computador de Rodrigo (Claude Code local)
 
