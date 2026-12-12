@@ -17,16 +17,31 @@ Ahora los dos salen de los datos de la Base Wide que usa el informe:
   TOP1 y TOP2, solo con meses y años. Si no hay fechas, queda vacío: no se
   inventa.
 
+El período se escribe como texto corrido, en minúscula: "febrero a diciembre
+de 2026". Así se lee bien dentro del párrafo ("durante el período de febrero a
+diciembre de 2026"). Donde va solo, como en la portada, se usa con mayúscula
+inicial (periodo_titulo). Las tres instituciones de México se nombran por la
+institución y no por el perfil: "Monte Fénix (México)" en vez de "México Monte
+Fénix" (NOMBRE_EN_INFORME).
+
 Funciones expuestas: encabezado_informe(df, filtro_centro=None),
-texto_periodo(fechas), MESES_ES.
+texto_periodo(fechas), periodo_titulo(periodo), MESES_ES, NOMBRE_EN_INFORME.
 """
 import unicodedata
 
 import pandas as pd
 
-MESES_ES = {1: 'Enero', 2: 'Febrero', 3: 'Marzo', 4: 'Abril', 5: 'Mayo', 6: 'Junio',
-            7: 'Julio', 8: 'Agosto', 9: 'Septiembre', 10: 'Octubre',
-            11: 'Noviembre', 12: 'Diciembre'}
+MESES_ES = {1: 'enero', 2: 'febrero', 3: 'marzo', 4: 'abril', 5: 'mayo', 6: 'junio',
+            7: 'julio', 8: 'agosto', 9: 'septiembre', 10: 'octubre',
+            11: 'noviembre', 12: 'diciembre'}
+
+# Cómo se nombra en el informe cada perfil que no es un país. La clave es el
+# valor de la columna `pais` en Supabase; los países se nombran tal cual.
+NOMBRE_EN_INFORME = {
+    'México CIJ':         'CIJ (México)',
+    'México Monte Fénix': 'Monte Fénix (México)',
+    'México Mahanaim':    'Mahanaim (México)',
+}
 
 # Cuando la base trae más de un país (la vista UNODC), no hay un nombre único.
 VARIOS_PAISES = 'los países participantes'
@@ -40,7 +55,8 @@ def _norm(s):
 
 def texto_periodo(fechas, hoy=None):
     """
-    'Febrero–Diciembre 2026', 'Marzo 2026' o 'Noviembre 2025 – Febrero 2026'.
+    'febrero a diciembre de 2026', 'marzo de 2026' o
+    'noviembre de 2025 a febrero de 2026'.
     Descarta fechas fuera de los últimos diez años o más allá del año próximo,
     igual que la Base Wide. Devuelve '' si no queda ninguna.
     """
@@ -51,10 +67,15 @@ def texto_periodo(fechas, hoy=None):
         return ''
     a, b = f.min(), f.max()
     if (a.year, a.month) == (b.year, b.month):
-        return f'{MESES_ES[a.month]} {a.year}'
+        return f'{MESES_ES[a.month]} de {a.year}'
     if a.year == b.year:
-        return f'{MESES_ES[a.month]}–{MESES_ES[b.month]} {a.year}'
-    return f'{MESES_ES[a.month]} {a.year} – {MESES_ES[b.month]} {b.year}'
+        return f'{MESES_ES[a.month]} a {MESES_ES[b.month]} de {a.year}'
+    return f'{MESES_ES[a.month]} de {a.year} a {MESES_ES[b.month]} de {b.year}'
+
+
+def periodo_titulo(periodo):
+    """El período con mayúscula inicial, para cuando va solo (portada)."""
+    return periodo[:1].upper() + periodo[1:] if periodo else ''
 
 
 def _nombre_pais(df):
@@ -65,7 +86,7 @@ def _nombre_pais(df):
     vals = pd.concat([df[c] for c in cols]).dropna().astype(str).str.strip()
     vals = sorted(set(v for v in vals if v and v.lower() != 'nan'))
     if len(vals) == 1:
-        return vals[0]
+        return NOMBRE_EN_INFORME.get(vals[0], vals[0])
     return VARIOS_PAISES if vals else SIN_PAIS
 
 

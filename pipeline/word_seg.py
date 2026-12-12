@@ -25,7 +25,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
-from pipeline.encabezado_informe import encabezado_informe
+from pipeline.encabezado_informe import encabezado_informe, periodo_titulo
 from pipeline.validacion_top import (
     categorias_pais, clasificar_sustancia, detectar_pais, etiqueta_sustancia, normalizar_sexo, RANGOS_ETARIOS,
     rangos_etarios,
@@ -605,7 +605,7 @@ def build_word(R):
         ('INFORME DE SEGUIMIENTO',18,True),
         ('Monitoreo de Resultados de Tratamiento — Instrumento TOP',11,False),
         ('Comparativo Ingreso (TOP1) vs Seguimiento (TOP2)',11,False),
-        (NOMBRE_SERVICIO.upper(),14,True),(PERIODO,10,False),
+        (NOMBRE_SERVICIO.upper(),14,True),(periodo_titulo(PERIODO),10,False),
     ]:
         p=c.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER
         run=p.add_run(txt); run.font.name='Calibri'; run.font.size=Pt(sz)

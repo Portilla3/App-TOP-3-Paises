@@ -24,7 +24,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
-from pipeline.encabezado_informe import encabezado_informe
+from pipeline.encabezado_informe import encabezado_informe, periodo_titulo
 from pipeline.validacion_top import (
     categorias_pais, clasificar_sustancia, columna_de_sustancia, detectar_pais,
     etiqueta_sustancia, normalizar_sexo, RANGOS_ETARIOS,
@@ -567,7 +567,7 @@ def build_word(R):
         ('INFORME DE CARACTERIZACIÓN',18,True),
         ('Monitoreo de Resultados de Tratamiento — Instrumento TOP',11,False),
         (NOMBRE_SERVICIO.upper(),14,True),
-        (PERIODO,10,False),
+        (periodo_titulo(PERIODO),10,False),
     ]:
         p=c.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER
         run=p.add_run(txt); run.font.name='Calibri'; run.font.size=Pt(sz)
@@ -587,7 +587,7 @@ def build_word(R):
     add_body(doc,
         f'El presente informe describe el perfil de las personas que ingresan a tratamiento '
         f'por consumo de sustancias en {NOMBRE_SERVICIO}'
-        + (f', durante el período {PERIODO}, ' if PERIODO else ', ') +
+        + (f', durante el período de {PERIODO}, ' if PERIODO else ', ') +
         f'a través del instrumento TOP. Durante este período ingresaron {R["N"]} personas; '
         f'la sustancia de mayor problema al ingreso fue {R["sust_top1"]} ({R["sust_top1_pct"]}%). '
         f'El {R["pct_hombre"]}% son hombres y el {R["pct_mujer"]}% son mujeres.')
