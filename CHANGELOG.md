@@ -6,8 +6,45 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 ---
 
+## 2026-12-12
+
+- Word de seguimiento, sección 4.1: "Mayor mejora en …" nombra la dimensión de
+  salud que más subió entre TOP 1 y TOP 2. Antes elegía la de promedio más alto
+  en TOP 2 y podía escribir "Mayor mejora en Salud Física (empeoró de 15.0 a
+  14.0)". Si ninguna subió, dice "Ninguna dimensión mejoró entre el ingreso y
+  el seguimiento.". Una dimensión sin datos en TOP 1 o TOP 2 no compite.
+  Función nueva `frase_mayor_mejora` en `pipeline/word_seg.py`. Pruebas en
+  `tests/test_mayor_mejora_word.py`, una con un Word generado donde la
+  dimensión más alta en TOP 2 es la que bajó.
+- Informes de seguimiento: el cambio entre TOP 1 y TOP 2 se dice en palabras y
+  no con flechas. En el Excel, la columna "Cambio" dice "Mejora", "Empeora" o
+  "Sin cambio" (antes "↑", "↓" o "–"; "–" queda solo cuando falta uno de los
+  dos valores), en verde y rojo como antes, y cada nota de sección dice qué es
+  una mejora ahí ("Mejora = menos días de consumo.", "Mejora = puntaje más
+  alto.", etc.). La columna se ensanchó para que quepa "Sin cambio". En el
+  Word, `flecha()` pasó a `sentido_cambio()` y escribe "mejoró de 40.0 a 50.0",
+  "empeoró de …" o "sin cambio". Pruebas en `tests/test_seguimiento_textos.py`,
+  que generan el Excel y el Word y revisan que no quede ninguna flecha.
+- CLAUDE.md, regla 10: el merge a `main` va en dos pasos. Con "junta", Claude
+  junta, corre la suite y sube el resultado a la rama sin tocar `main` ("listo,
+  solo falta publicar"); con "publica, estoy frente al computador", sube ese
+  commit a `main` y pide el Reboot. Los chats en la nube solo hacen el primer
+  paso: publicar en `main` queda para Claude Code en el computador de Rodrigo.
+  Apartado de Git y `QALAT_ARRANQUE_CHAT.md` ajustados.
+
 ## 2026-12-11
 
+- Informes de seguimiento (Excel, Word y PowerPoint): la cobertura se escribe
+  con sus dos números ("Seguimiento: 26,9% (7 de 26 pacientes con 90 días o
+  más desde su primer TOP).") y, si hay pacientes con TOP 2 antes de los 90
+  días, se aclara que la comparación los incluye. Con menos de 30 pacientes con
+  TOP 2 aparece "Con pocos pacientes, las diferencias pequeñas pueden deberse
+  al azar.". Funciones nuevas `textos_cobertura` y `aviso_pocos_pacientes` en
+  `pipeline/panel/seguimiento_core.py`. En el Word se corrigió la frase de
+  presentación, que mostraba a todos los pacientes con TOP 2 junto al
+  porcentaje de los elegibles, y el indicador "Con seguimiento (26,9%)" pasó a
+  "Comparados (con TOP 2)". En la portada del PowerPoint, el texto de cobertura
+  quedó dentro del panel oscuro. Pruebas en `tests/test_seguimiento_textos.py`.
 - La recarga de `pipeline/` reintenta si otra sesión le saca los módulos a
   mitad de camino (INCIDENTES.md, 2026-12-11: `KeyError: 'pipeline.panel.data'`
   al tomar el merge). Función nueva `recarga_pipeline.intentos_de_importacion`:

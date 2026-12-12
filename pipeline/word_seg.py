@@ -26,6 +26,7 @@ from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 from pipeline.encabezado_informe import encabezado_informe, periodo_titulo
+from pipeline.panel.seguimiento_core import textos_cobertura, aviso_pocos_pacientes
 from pipeline.validacion_top import (
     categorias_pais, clasificar_sustancia, detectar_pais, etiqueta_sustancia, normalizar_sexo, RANGOS_ETARIOS,
     rangos_etarios,
@@ -164,10 +165,33 @@ def _es_positivo(valor):
     if s in ('no','n','no aplica','nunca','nan','false','falso',''): return False
     n=pd.to_numeric(valor,errors='coerce'); return not pd.isna(n) and n>0
 
-def flecha(v1,v2,mejor_si_sube=True):
-    if v1==v2: return 'Sin cambio'
+def sentido_cambio(v1,v2,mejor_si_sube=True):
+    """'mejoró de 11.2 a 13.5', 'empeoró de …' o 'sin cambio', en palabras y sin
+    flechas, igual que la columna "Cambio" del Excel. En minúscula porque va
+    dentro de una frase."""
+    if v1==v2: return 'sin cambio'
     mejoro=(v2>v1)==mejor_si_sube
-    return f'↑ Mejoró ({v1}→{v2})' if mejoro else f'↓ Empeoró ({v1}→{v2})'
+    return f'{"mejoró" if mejoro else "empeoró"} de {v1} a {v2}'
+
+def frase_mayor_mejora(salud):
+    """Frase bajo el gráfico de salud y calidad de vida (escala 0–20).
+
+    Nombra la dimensión que más subió entre TOP 1 y TOP 2. Antes elegía la de
+    promedio más alto en TOP 2, que no es lo mismo: podía decir "Mayor mejora en
+    Salud Física (empeoró de 12.0 a 11.5)". Si ninguna subió, lo dice. Las
+    dimensiones sin datos en TOP 1 o TOP 2 no compiten.
+    """
+    escala = 'Escala 0–20; línea punteada = punto medio (10).'
+    con_datos = [s for s in salud
+                 if s.get('nv1') and s.get('nv2')
+                 and not pd.isna(s['m1']) and not pd.isna(s['m2'])]
+    if not con_datos:
+        return escala
+    mejor = max(con_datos, key=lambda s: round(s['m2'] - s['m1'], 1))
+    if round(mejor['m2'] - mejor['m1'], 1) <= 0:
+        return f'Ninguna dimensión mejoró entre el ingreso y el seguimiento. {escala}'
+    return (f'Mayor mejora en {mejor["label"]} '
+            f'({sentido_cambio(mejor["m1"], mejor["m2"], True)}). {escala}')
 
 # ── Detección de columnas ─────────────────────────────────────────────────────
 def detectar_columnas(cols):
@@ -291,7 +315,7 @@ def cargar_datos():
 
     DC=detectar_columnas(seg.columns.tolist())
     R={'N_total':N_total,'N_seg':N_seg,'DC':DC,'seg_tiempo':seg_tiempo,
-       'pct_cob':pct_cob,'n_elig':_nel,'nota_cob':nota_cob}
+       'pct_cob':pct_cob,'n_elig':_nel,'n_con':_nco,'um':_um,'nota_cob':nota_cob}
 
     # Sexo
     if DC['sexo']:
@@ -597,6 +621,9 @@ def build_word(R):
         sec.left_margin=Cm(2.5); sec.right_margin=Cm(2.5)
 
     N=R['N_seg']; pct_seg=R.get('pct_cob',0)   # cobertura homologada (elegibles 90+ días)
+    # Cobertura y por qué no coincide con los comparados; aviso si son pocos (2026-12-11).
+    _txt_cob=textos_cobertura(N,R.get('n_con',0),R.get('n_elig',0),pct_seg,R.get('um',90))
+    _aviso=aviso_pocos_pacientes(N)
 
     # ── Portada ───────────────────────────────────────────────────────────────
     tbl=doc.add_table(rows=1,cols=1); tbl.alignment=WD_TABLE_ALIGNMENT.CENTER
@@ -617,7 +644,7 @@ def build_word(R):
     _tv=f'{_st["mediana"]} m' if _st.get('mediana') is not None else '—'
     add_kpi_row(doc,[
         (R['N_total'],'Total ingresaron'),
-        (N,f'Con seguimiento ({pct_seg}%)'),
+        (N,'Comparados (con TOP 2)'),
         (R['edad_media'],'Edad promedio'),
         (_tv,'Mediana seguimiento'),
     ])
@@ -628,8 +655,10 @@ def build_word(R):
         f'Este informe compara los resultados de {N} personas en {NOMBRE_SERVICIO}'
         + (f' ({PERIODO}), ' if PERIODO else ', ') +
         f'entre el ingreso (TOP 1) y el seguimiento (TOP 2). '
-        f'De los {R.get("n_elig",0)} pacientes con 90 o más días desde el ingreso, {N} ({pct_seg}%) cuentan con seguimiento (TOP2). '
+        + ' '.join(x for x in (_txt_cob['seguimiento'], _txt_cob['aclaracion']) if x) + ' ' +
         f'La sustancia principal al ingreso fue {R["sust_top1"]} ({R["sust_top1_pct"]}%).')
+    if _aviso:
+        add_note(doc, _aviso)
     if _st.get('mediana'):
         add_body(doc,
             f'El tiempo entre TOP1 y TOP2 fue en mediana de {_st["mediana"]} meses '
@@ -718,8 +747,7 @@ def build_word(R):
         if fig_sal:
             buf,w=fig_to_img(fig_sal,13)
             add_picture_kwnext(doc,buf,w)
-            mejor=max(R['salud'],key=lambda s:s['m2'])
-            add_body(doc,f'Mayor mejora en {mejor["label"]} ({flecha(mejor["m1"],mejor["m2"],True)}). Escala 0–20; línea punteada = punto medio (10).')
+            add_body(doc,frase_mayor_mejora(R['salud']))
             add_note(doc,f'N: TOP1={R["salud"][0]["nv1"]}, TOP2={R["salud"][0]["nv2"]}.')
 
     add_subsection(doc,'4.2. Condiciones de Vivienda — Ingreso vs Seguimiento')
@@ -730,8 +758,8 @@ def build_word(R):
         n1_1,p1_1,_=R['viv1_t1']; n1_2,p1_2,_=R['viv1_t2']
         n2_1,p2_1,_=R['viv2_t1']; n2_2,p2_2,_=R['viv2_t2']
         add_body(doc,
-            f'Lugar estable: {p1_1}% al ingreso → {p1_2}% al seguimiento ({flecha(p1_1,p1_2,True)}). '
-            f'Condiciones básicas: {p2_1}% al ingreso → {p2_2}% al seguimiento ({flecha(p2_1,p2_2,True)}).')
+            f'Lugar estable: {p1_1}% al ingreso → {p1_2}% al seguimiento ({sentido_cambio(p1_1,p1_2,True)}). '
+            f'Condiciones básicas: {p2_1}% al ingreso → {p2_2}% al seguimiento ({sentido_cambio(p2_1,p2_2,True)}).')
         add_note(doc,f'N: {N} pacientes.')
 
     # ── Pie ───────────────────────────────────────────────────────────────────
