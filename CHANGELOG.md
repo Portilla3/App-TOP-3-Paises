@@ -8,6 +8,17 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 ## 2026-12-11
 
+- Informes de seguimiento (Excel, Word y PowerPoint): la cobertura se escribe
+  con sus dos números ("Seguimiento: 26,9% (7 de 26 pacientes con 90 días o
+  más desde su primer TOP).") y, si hay pacientes con TOP 2 antes de los 90
+  días, se aclara que la comparación los incluye. Con menos de 30 pacientes con
+  TOP 2 aparece "Con pocos pacientes, las diferencias pequeñas pueden deberse
+  al azar.". Funciones nuevas `textos_cobertura` y `aviso_pocos_pacientes` en
+  `pipeline/panel/seguimiento_core.py`. En el Word se corrigió la frase de
+  presentación, que mostraba a todos los pacientes con TOP 2 junto al
+  porcentaje de los elegibles, y el indicador "Con seguimiento (26,9%)" pasó a
+  "Comparados (con TOP 2)". En la portada del PowerPoint, el texto de cobertura
+  quedó dentro del panel oscuro. Pruebas en `tests/test_seguimiento_textos.py`.
 - La recarga de `pipeline/` reintenta si otra sesión le saca los módulos a
   mitad de camino (INCIDENTES.md, 2026-12-11: `KeyError: 'pipeline.panel.data'`
   al tomar el merge). Función nueva `recarga_pipeline.intentos_de_importacion`:

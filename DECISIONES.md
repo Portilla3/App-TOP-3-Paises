@@ -578,6 +578,27 @@ con solo el código hasta que lleguen sus nombres.
 
 ## Análisis
 
+### Los informes de seguimiento explican la cobertura y avisan cuando hay pocos pacientes
+**Regla.** El Excel, el Word y el PowerPoint de seguimiento dicen la cobertura
+con sus dos números ("Seguimiento: 26,9% (7 de 26 pacientes con 90 días o más
+desde su primer TOP).") y, si la comparación usa más pacientes que esos, por
+qué ("La comparación usa los 8 con TOP 2; 1 tiene TOP 2 antes de los 90
+días."). Cuando la comparación tiene menos de 30 pacientes con TOP 2, agregan
+bajo el encabezado: "Con pocos pacientes, las diferencias pequeñas pueden
+deberse al azar." Los textos salen de `textos_cobertura` y
+`aviso_pocos_pacientes`, en `pipeline/panel/seguimiento_core.py`, y el mínimo
+es `N_MIN_COMPARACION`. Pruebas en `tests/test_seguimiento_textos.py`.
+
+**Fundamento.** El Excel decía "8 pacientes con ambas evaluaciones" y "26,9%
+de 26 elegibles", que son 7, y no se entendía la diferencia. El Word decía "De
+los 26 pacientes […], 8 (26,9%)", que no cuadra. Las tablas comparan a todos
+los que tienen TOP 2; la cobertura cuenta solo a quienes ya pasaron el plazo
+para tenerlo. Con menos de 30 pacientes, un cambio de pocos puntos puede ser
+azar, y los informes no muestran pruebas de significación. El 30 lo fijó
+Rodrigo el 2026-12-11: DECISIONES.md no tenía un mínimo.
+
+*2026-12-11*
+
 ### El período de los reportes parte en el primer TOP
 **Regla.** En "Filtros para reportes analíticos", el período por defecto va
 desde el mes del primer TOP del país, o del centro elegido, hasta el mes

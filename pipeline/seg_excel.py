@@ -75,6 +75,8 @@ from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 import warnings
 from pipeline.cambio_consumo import clasificar_cambio, CATEGORIAS
 from pipeline.encabezado_informe import encabezado_informe
+from pipeline.panel.seguimiento_core import (cobertura_desde_wide, textos_cobertura,
+                                             aviso_pocos_pacientes)
 from pipeline.validacion_top import (
     categorias_pais, clasificar_sustancia, detectar_pais, es_flag_activo, etiqueta_sustancia,
 )
@@ -293,7 +295,6 @@ def cargar_datos():
                          f'El reporte comparativo necesita al menos una segunda medición.')
 
     # Cobertura de seguimiento: DEFINICIÓN HOMOLOGADA (fuente única, corre en proceso)
-    from pipeline.panel.seguimiento_core import cobertura_desde_wide
     _cob = cobertura_desde_wide(df)
     print(f'  Total pacientes:      {N_total}')
     print(f'  Con TOP2: {N_seg}  |  Cobertura homologada: {_cob["pct_cobertura"]}% '
@@ -320,6 +321,7 @@ def cargar_datos():
 
     seg_tiempo['pct_cob']  = _cob['pct_cobertura']
     seg_tiempo['n_elig']   = _cob['n_elegibles']
+    seg_tiempo['n_con']    = _cob['n_con_top2']
     seg_tiempo['nota_cob'] = _cob['nota']
     return seg, N_total, N_seg, seg_tiempo
 
@@ -350,21 +352,31 @@ def build_seguimiento(wb, seg, N_total, N_seg, DC, seg_tiempo=None):
     else:
         txt_tiempo = "Tiempo entre TOP1 y TOP2: no disponible"
 
+    # Cobertura y, si hace falta, por qué no coincide con los pacientes comparados.
+    _st = seg_tiempo or {}
+    _txt_cob = textos_cobertura(N_seg, _st.get('n_con', 0), _st.get('n_elig', 0), _st.get('pct_cob', 0))
+
     # Encabezado
     for r, txt, bg, sz, bold, tc in [
         (1, 'INFORME DE SEGUIMIENTO  ·  TOP',                                       C_DARK, 16, True,  C_WHITE),
         (2, '  ·  '.join(x for x in (*ENCABEZADO, f'Comparación TOP 1 (Ingreso) vs TOP 2 (Seguimiento)  ·  {N_seg} pacientes con ambas evaluaciones') if x), C_MID, 10, False, C_WHITE),
-        (3, f'Total en base: {N_total}  ·  Con seguimiento (TOP2): {seg_tiempo.get("pct_cob",0)}% ({seg_tiempo.get("n_elig",0)} elegibles)  ·  {seg_tiempo.get("nota_cob","")}', C_LIGHT, 9, False, C_DARK),
+        (3, '  ·  '.join(x for x in (f'Total en base: {N_total}',
+                                      ' '.join(x for x in (_txt_cob['seguimiento'], _txt_cob['aclaracion']) if x))
+                         if x), C_LIGHT, 9, False, C_DARK),
         (4, txt_tiempo, 'E2EFDA', 9, False, '375623'),
     ]:
         ws.merge_cells(f'B{r}:G{r}')
         c = ws[f'B{r}']; c.value = txt
         c.font = Font(bold=bold, size=sz, color=tc, name='Arial')
         c.fill = PatternFill('solid', start_color=bg)
-        c.alignment = Alignment(horizontal='center', vertical='center')
-        ws.row_dimensions[r].height = 36 if r==1 else 20 if r==2 else 14
+        c.alignment = Alignment(horizontal='center', vertical='center', wrap_text=(r == 3))
+        ws.row_dimensions[r].height = (36 if r==1 else 20 if r==2
+                                       else 26 if (r == 3 and _txt_cob['aclaracion']) else 14)
 
     R = 5
+    _aviso = aviso_pocos_pacientes(N_seg)
+    if _aviso:
+        R = note(ws, R, _aviso)
 
     # ── 1. SUSTANCIA PRINCIPAL ────────────────────────────────────────────────
     R = sec(ws, R, '1', 'Sustancia Principal de Problema')

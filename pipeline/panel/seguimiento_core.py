@@ -172,5 +172,46 @@ def cobertura_desde_wide(wide, hoy=None, dias_umbral=DIAS_UMBRAL_DEFAULT):
     }
 
 
+# Bajo este número de pacientes con TOP 2, los informes de seguimiento avisan
+# que las diferencias pequeñas pueden deberse al azar (DECISIONES.md).
+N_MIN_COMPARACION = 30
+
+
+def textos_cobertura(n_comparados, n_con_top2, n_elegibles, pct, dias_umbral=DIAS_UMBRAL_DEFAULT):
+    """Textos de la cobertura para los tres informes de seguimiento, para que
+    el Excel, el Word y el PowerPoint digan lo mismo.
+
+    Los informes comparan a todos los pacientes con TOP 2 (`n_comparados`), pero
+    la cobertura cuenta solo a los que llevan `dias_umbral` días o más desde su
+    primer TOP. Un paciente con TOP 2 antes de ese plazo está en la comparación
+    y no en la cobertura. Sin aclararlo, el informe decía "8 pacientes con ambas
+    evaluaciones" y "26,9% de 26 elegibles" (que son 7), y no se entendía la
+    diferencia (2026-12-11).
+
+    Retorna {'seguimiento': 'Seguimiento: 26,9% (7 de 26 pacientes con 90 días
+    o más desde su primer TOP).', 'aclaracion': 'La comparación usa los 8 con
+    TOP 2; 1 tiene TOP 2 antes de los 90 días.' o '' si no hay diferencia}.
+    """
+    pct_txt = f'{pct}'.replace('.', ',')
+    seguimiento = (f'Seguimiento: {pct_txt}% ({n_con_top2} de {n_elegibles} pacientes con '
+                   f'{dias_umbral} días o más desde su primer TOP).')
+    fuera = n_comparados - n_con_top2
+    if fuera <= 0:
+        aclaracion = ''
+    else:
+        verbo = 'tiene' if fuera == 1 else 'tienen'
+        aclaracion = (f'La comparación usa los {n_comparados} con TOP 2; {fuera} {verbo} '
+                      f'TOP 2 antes de los {dias_umbral} días.')
+    return {'seguimiento': seguimiento, 'aclaracion': aclaracion}
+
+
+def aviso_pocos_pacientes(n_comparados, n_min=N_MIN_COMPARACION):
+    """Aviso bajo el encabezado de los informes de seguimiento cuando la
+    comparación tiene menos de `n_min` pacientes con TOP 2. Vacío si no."""
+    if n_comparados < n_min:
+        return 'Con pocos pacientes, las diferencias pequeñas pueden deberse al azar.'
+    return ''
+
+
 def _nota(dias_umbral):
     return f"Calculado sobre pacientes con {dias_umbral} o más días desde su primer TOP."

@@ -8,6 +8,7 @@ import glob, os, unicodedata, io, warnings
 import pandas as pd
 import numpy as np
 from pipeline.encabezado_informe import encabezado_informe, periodo_titulo
+from pipeline.panel.seguimiento_core import textos_cobertura, aviso_pocos_pacientes
 from pipeline.validacion_top import (
     categorias_pais, clasificar_sustancia, detectar_pais, etiqueta_sustancia,
 )
@@ -367,7 +368,7 @@ def cargar_datos():
                 sust=sust, dias=dias, cambio=cambio,
                 pct_tr1=pct_tr1, pct_tr2=pct_tr2, tipos_tr=tipos_tr,
                 salud=salud, vivienda=vivienda,
-                pct_cob=pct_cob, n_elig=_nelig, nota_cob=nota_cob)
+                pct_cob=pct_cob, n_elig=_nelig, n_con=_ncon, um=_um, nota_cob=nota_cob)
 
 # ── Gráficos ──────────────────────────────────────────────────────────────────
 def g_torta(d):
@@ -506,9 +507,12 @@ def build_pptx(d):
     add_txt(sl, 'TOP1 vs TOP2', 0.25, 2.3, 3.2, 0.5, size=12, color=C_LIGHT)
     add_txt(sl, NOMBRE_SERVICIO.upper(), 0.25, 3.1, 3.2, 0.6, size=13, bold=True, color=C_WHITE)
     add_txt(sl, periodo_titulo(PERIODO), 0.25, 3.75, 3.2, 0.4, size=11, color=C_LIGHT)
-    add_txt(sl, f'N ingreso: {d["N_total"]}  ·  Con seguimiento (TOP2): {pct_seg}% ({d.get("n_elig",0)} elegibles)',
-            0.25, 4.3, 3.2, 0.4, size=10, color=C_LIGHT)
-    add_txt(sl, d.get('nota_cob',''), 0.25, 4.68, 3.2, 0.4, size=7, color=C_LIGHT)
+    # Cobertura, por qué no coincide con los comparados y aviso si son pocos (2026-12-11).
+    _txt_cob = textos_cobertura(d['N'], d.get('n_con', 0), d.get('n_elig', 0), pct_seg, d.get('um', 90))
+    add_txt(sl, f'N ingreso: {d["N_total"]}  ·  {_txt_cob["seguimiento"]}',
+            0.25, 4.2, 2.65, 0.6, size=9, color=C_LIGHT)
+    add_txt(sl, ' '.join(x for x in (_txt_cob['aclaracion'], aviso_pocos_pacientes(d['N'])) if x),
+            0.25, 4.85, 2.65, 0.7, size=8, color=C_LIGHT)
     add_txt(sl, 'Monitoreo de Resultados\nde Tratamiento', 4.5, 2.2, 5.2, 1.0,
             size=16, bold=True, color=C_DARK)
     add_txt(sl, f'Sustancia principal: {d["sust_top"]}', 4.5, 3.3, 5.2, 0.4, size=11, color=C_MID)
