@@ -79,3 +79,58 @@ def test_los_tres_informes_explican_la_diferencia_y_avisan(con_un_seguimiento_te
     assert int(m2.group(1)) == n_con + 1
     assert AVISO in texto, nombre
     assert 'elegibles)' not in texto, nombre
+
+
+# ── Cambio en palabras, sin flechas (2026-12-12) ─────────────────────────────
+# El Excel marcaba la columna "Cambio" con ↑/↓ y el Word decía "↑ Mejoró". En
+# consumo y transgresión "↑" significaba que el valor bajó, y se leía al revés.
+
+def test_la_columna_cambio_del_excel_dice_mejora_empeora_o_sin_cambio():
+    from pipeline.seg_excel import cambio
+    # Consumo: bajar es mejorar.
+    assert cambio(12.0, 8.0, mejor_si_sube=False) == 'Mejora'
+    assert cambio(8.0, 12.0, mejor_si_sube=False) == 'Empeora'
+    # Salud: subir es mejorar.
+    assert cambio(10.0, 13.5, mejor_si_sube=True) == 'Mejora'
+    assert cambio(13.5, 10.0, mejor_si_sube=True) == 'Empeora'
+    assert cambio(10.0, 10.0) == 'Sin cambio'
+    # Sin uno de los dos valores no hay cambio que informar.
+    assert cambio(float('nan'), 10.0) == '–'
+
+
+def test_el_word_dice_mejoro_o_empeoro_sin_flecha():
+    from pipeline.word_seg import sentido_cambio
+    assert sentido_cambio(40.0, 50.0, True) == 'mejoró de 40.0 a 50.0'
+    assert sentido_cambio(50.0, 40.0, True) == 'empeoró de 50.0 a 40.0'
+    assert sentido_cambio(40.0, 40.0, True) == 'sin cambio'
+
+
+FLECHAS = ('↑', '↓')
+
+
+def test_el_excel_generado_no_tiene_flechas_y_usa_las_palabras(con_un_seguimiento_temprano):
+    from openpyxl import load_workbook
+    import io
+    buf, nombre, _ = run_script('seg_excel', con_un_seguimiento_temprano)
+    wb = load_workbook(io.BytesIO(buf.getvalue()))
+    ws = wb.worksheets[0]
+    valores = [c.value for fila in ws.iter_rows() for c in fila if isinstance(c.value, str)]
+    assert not [v for v in valores if any(f in v for f in FLECHAS)]
+    columna_cambio = [ws.cell(c.row, 7).value for fila in ws.iter_rows(min_col=7, max_col=7)
+                      for c in fila]
+    assert {'Mejora', 'Empeora', 'Sin cambio'} & set(columna_cambio)
+    # Cada nota que explica la columna dice qué es una mejora en esa sección.
+    notas = ' '.join(valores)
+    for frase in ('Mejora = menos días de consumo.', 'Mejora = menos personas que consumen.',
+                  'Mejora = puntaje más alto.', 'Mejora = más días de actividad.',
+                  'Mejora = menos personas con ese tipo de transgresión.'):
+        assert frase in notas, frase
+
+
+def test_el_word_generado_no_tiene_flechas_de_mejora(con_un_seguimiento_temprano):
+    buf, nombre, _ = run_script('pdf_seg', con_un_seguimiento_temprano)
+    texto = _texto(buf.getvalue(), nombre)
+    assert not any(f in texto for f in FLECHAS)
+    cambio = r'\((?:(?:mejoró|empeoró) de [0-9.]+ a [0-9.]+|sin cambio)\)'
+    assert re.search(r'Mayor mejora en [^(]+' + cambio, texto)
+    assert re.search(r'Lugar estable: [0-9.]+% al ingreso → [0-9.]+% al seguimiento ' + cambio, texto)

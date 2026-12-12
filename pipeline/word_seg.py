@@ -165,10 +165,13 @@ def _es_positivo(valor):
     if s in ('no','n','no aplica','nunca','nan','false','falso',''): return False
     n=pd.to_numeric(valor,errors='coerce'); return not pd.isna(n) and n>0
 
-def flecha(v1,v2,mejor_si_sube=True):
-    if v1==v2: return 'Sin cambio'
+def sentido_cambio(v1,v2,mejor_si_sube=True):
+    """'mejoró de 11.2 a 13.5', 'empeoró de …' o 'sin cambio', en palabras y sin
+    flechas, igual que la columna "Cambio" del Excel. En minúscula porque va
+    dentro de una frase."""
+    if v1==v2: return 'sin cambio'
     mejoro=(v2>v1)==mejor_si_sube
-    return f'↑ Mejoró ({v1}→{v2})' if mejoro else f'↓ Empeoró ({v1}→{v2})'
+    return f'{"mejoró" if mejoro else "empeoró"} de {v1} a {v2}'
 
 # ── Detección de columnas ─────────────────────────────────────────────────────
 def detectar_columnas(cols):
@@ -725,7 +728,7 @@ def build_word(R):
             buf,w=fig_to_img(fig_sal,13)
             add_picture_kwnext(doc,buf,w)
             mejor=max(R['salud'],key=lambda s:s['m2'])
-            add_body(doc,f'Mayor mejora en {mejor["label"]} ({flecha(mejor["m1"],mejor["m2"],True)}). Escala 0–20; línea punteada = punto medio (10).')
+            add_body(doc,f'Mayor mejora en {mejor["label"]} ({sentido_cambio(mejor["m1"],mejor["m2"],True)}). Escala 0–20; línea punteada = punto medio (10).')
             add_note(doc,f'N: TOP1={R["salud"][0]["nv1"]}, TOP2={R["salud"][0]["nv2"]}.')
 
     add_subsection(doc,'4.2. Condiciones de Vivienda — Ingreso vs Seguimiento')
@@ -736,8 +739,8 @@ def build_word(R):
         n1_1,p1_1,_=R['viv1_t1']; n1_2,p1_2,_=R['viv1_t2']
         n2_1,p2_1,_=R['viv2_t1']; n2_2,p2_2,_=R['viv2_t2']
         add_body(doc,
-            f'Lugar estable: {p1_1}% al ingreso → {p1_2}% al seguimiento ({flecha(p1_1,p1_2,True)}). '
-            f'Condiciones básicas: {p2_1}% al ingreso → {p2_2}% al seguimiento ({flecha(p2_1,p2_2,True)}).')
+            f'Lugar estable: {p1_1}% al ingreso → {p1_2}% al seguimiento ({sentido_cambio(p1_1,p1_2,True)}). '
+            f'Condiciones básicas: {p2_1}% al ingreso → {p2_2}% al seguimiento ({sentido_cambio(p2_1,p2_2,True)}).')
         add_note(doc,f'N: {N} pacientes.')
 
     # ── Pie ───────────────────────────────────────────────────────────────────

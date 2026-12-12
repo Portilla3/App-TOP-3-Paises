@@ -73,11 +73,13 @@ de octubre, el 1 de noviembre y el 10 de diciembre de 2026, un cambio llegó a
 Reboot a tiempo. La tercera dejó la app caída unas 5,5 horas para todos los
 países. El merge es el momento en que el cambio llega a los países, así que
 solo se hace cuando Rodrigo está frente al computador para reiniciar en ese
-momento. Desde el 2026-12-11, Claude Code puede juntar si Rodrigo lo pide en
-ese mismo mensaje diciendo que está frente al computador; después le pide el
-Reboot y, cuando él lo confirma, corre el monitor contra la app real y le
-confirma que cargó con la versión de `main`. Los chats en la nube nunca
-juntan: no pueden correr el monitor contra la app (regla 9).
+momento. Desde el 2026-12-12 el merge va en dos pasos: con "junta", Claude
+junta y prueba sin publicar ("listo, solo falta publicar"); con "publica, estoy
+frente al computador", sube a `main`, le pide el Reboot y, cuando él lo
+confirma, revisa la app con el monitor y le confirma que cargó con la versión
+de `main`. Así Rodrigo no espera frente al computador mientras corren las
+pruebas. Los chats en la nube también pueden publicar: no llegan a la app
+(regla 9), pero el monitor de Actions sí, y se corre desde GitHub.
 
 **Por qué la regla 4 menciona a Rodrigo.** El 2 de septiembre, dos de tres
 diagnósticos escritos resultaron falsos al medirlos. El 9 de septiembre, dos

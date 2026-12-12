@@ -122,9 +122,9 @@ def drow(ws, row, vals, alt=False, ba=False):
     for i, (cl, val) in enumerate(zip(['B','C','D','E','F','G'], vals)):
         c = ws[f'{cl}{row}']
         c.value = round(val, 1) if isinstance(val, float) and not np.isnan(val) else val
-        es_flecha = val in ['↑','↓']
-        c.font = Font(size=9, name='Arial', bold=(ba or es_flecha),
-                      color='008000' if val == '↑' else ('CC0000' if val == '↓' else (C_WHITE if ba else '000000')))
+        es_cambio = val in (MEJORA, EMPEORA)
+        c.font = Font(size=9, name='Arial', bold=(ba or es_cambio),
+                      color='008000' if val == MEJORA else ('CC0000' if val == EMPEORA else (C_WHITE if ba else '000000')))
         c.fill = PatternFill('solid', start_color=C_DARK if ba else bg)
         c.alignment = Alignment(horizontal='left' if i==0 else 'center',
                                 vertical='center', indent=1 if i==0 else 0)
@@ -139,11 +139,17 @@ def note(ws, row, text):
     ws.row_dimensions[row].height = 13
     return row + 2
 
+# Columna "Cambio" en palabras y no con flechas. "↑" marcaba la mejora aunque
+# el valor bajara (consumo, transgresión), y se podía leer como "subió".
+MEJORA, EMPEORA, SIN_CAMBIO = 'Mejora', 'Empeora', 'Sin cambio'
+
+
 def cambio(v1, v2, mejor_si_sube=True):
+    """'Mejora', 'Empeora' o 'Sin cambio'; '–' si falta uno de los dos valores."""
     if pd.isna(v1) or pd.isna(v2): return '–'
-    if abs(v1 - v2) < 0.01: return '–'
+    if abs(v1 - v2) < 0.01: return SIN_CAMBIO
     subio = v2 > v1
-    return '↑' if (subio == mejor_si_sube) else '↓'
+    return MEJORA if (subio == mejor_si_sube) else EMPEORA
 
 # ── Normalización sustancia principal ─────────────────────────────────────────
 def norm_sust(s, pais=None):
@@ -340,7 +346,7 @@ def build_seguimiento(wb, seg, N_total, N_seg, DC, seg_tiempo=None):
     ws.column_dimensions['A'].width = 2
     ws.column_dimensions['B'].width = 44
     for col in ['C','D','E','F']: ws.column_dimensions[col].width = 13
-    ws.column_dimensions['G'].width = 10
+    ws.column_dimensions['G'].width = 12   # cabe "Sin cambio" en negrita
 
     # Tiempo de seguimiento — texto para encabezado
     if seg_tiempo and seg_tiempo['mediana'] is not None:
@@ -418,7 +424,7 @@ def build_seguimiento(wb, seg, N_total, N_seg, DC, seg_tiempo=None):
             round(m2,1) if not np.isnan(m2) else 0, nv2_, ch], alt=i%2==0)
     R = note(ws, R, 'Promedio calculado solo entre quienes consumen esa sustancia en cada momento, '
                     'de modo que mide intensidad y no se mezcla con la prevalencia (sección 3). '
-                    'Las dos bases pueden diferir entre TOP 1 y TOP 2. ↑ Reducción del consumo.')
+                    'Las dos bases pueden diferir entre TOP 1 y TOP 2. Mejora = menos días de consumo.')
 
     # ── 3. % CONSUMIDORES POR SUSTANCIA ──────────────────────────────────────
     R = sec(ws, R, '3', f'% de Personas que Consume cada Sustancia (sobre N={N_seg})')
@@ -429,7 +435,8 @@ def build_seguimiento(wb, seg, N_total, N_seg, DC, seg_tiempo=None):
         p1 = round(n1/N_seg*100,1); p2 = round(n2/N_seg*100,1) if c2 else 0
         ch = cambio(p1, p2, mejor_si_sube=False)
         R = drow(ws, R, [lbl, n1, p1, n2, p2, ch], alt=i%2==0)
-    R = note(ws, R, f'% sobre N={N_seg} pacientes. Puede sumar >100% (una persona puede consumir varias sustancias).')
+    R = note(ws, R, f'% sobre N={N_seg} pacientes. Puede sumar >100% (una persona puede consumir varias sustancias). '
+                    'Mejora = menos personas que consumen.')
 
     # ── 4. SALUD Y CALIDAD DE VIDA ────────────────────────────────────────────
     R = sec(ws, R, '4', 'Autopercepción del Estado de Salud y Calidad de Vida (escala 0–20)')
@@ -445,7 +452,7 @@ def build_seguimiento(wb, seg, N_total, N_seg, DC, seg_tiempo=None):
         nv1_ = int(s1.notna().sum()); nv2_ = int(s2.notna().sum()) if c2 else 0
         ch = cambio(m1, m2, mejor_si_sube=True)
         R = drow(ws, R, [lbl, round(m1,1), nv1_, round(m2,1) if not np.isnan(m2) else 0, nv2_, ch], alt=i%2==0)
-    R = note(ws, R, 'Escala 0 = Muy mal / 20 = Excelente. ↑ Mejora · ↓ Empeora.')
+    R = note(ws, R, 'Escala 0 = Muy mal / 20 = Excelente. Mejora = puntaje más alto.')
 
     # ── 5. VIVIENDA ───────────────────────────────────────────────────────────
     R = sec(ws, R, '5', 'Condiciones de Vivienda (últimas 4 semanas)')
@@ -462,7 +469,7 @@ def build_seguimiento(wb, seg, N_total, N_seg, DC, seg_tiempo=None):
         p1 = round(n1/nv1_*100,1); p2 = round(n2/nv2_*100,1) if c2 else 0
         ch = cambio(p1, p2, mejor_si_sube=True)
         R = drow(ws, R, [lbl, n1, p1, n2, p2, ch], alt=i%2==0)
-    R = note(ws, R, '% sobre casos con respuesta Sí/No válida. ↑ Mejora.')
+    R = note(ws, R, '% sobre casos con respuesta Sí/No válida. Mejora = más personas con respuesta Sí.')
 
     # ── 6. DÍAS TRABAJADOS Y ESTUDIADOS ──────────────────────────────────────
     R = sec(ws, R, '6', 'Días Trabajados y Estudiados (últimas 4 semanas, 0–28)')
@@ -482,7 +489,7 @@ def build_seguimiento(wb, seg, N_total, N_seg, DC, seg_tiempo=None):
         nv1_ = int(s1.notna().sum()); nv2_ = int(s2.notna().sum()) if c2 else 0
         ch = cambio(m1, m2, mejor_si_sube=True)
         R = drow(ws, R, [lbl, round(m1,1) if not np.isnan(m1) else 0, nv1_, round(m2,1) if not np.isnan(m2) else 0, nv2_, ch], alt=i%2==0)
-    R = note(ws, R, 'Promedio excluye registros con "No aplica" marcado. ↑ Mejora (más días de actividad).')
+    R = note(ws, R, 'Promedio excluye registros con "No aplica" marcado. Mejora = más días de actividad.')
 
     # ── 7. TRANSGRESIÓN GENERAL ───────────────────────────────────────────────
     R = sec(ws, R, '7', 'Transgresión a la Norma Social (presencia de algún incidente)')
@@ -515,7 +522,7 @@ def build_seguimiento(wb, seg, N_total, N_seg, DC, seg_tiempo=None):
         f'{N_seg} / {N_seg}'], alt=True)
     R = drow(ws, R, ['N válido', N_seg, '100%', N_seg, '100%', ''], ba=True)
     tipos_str = ', '.join(n for n,_,_ in DC['tr_sn'])
-    R = note(ws, R, f'Incluye {tipos_str} y VIF. ↑ Reducción de transgresión (mejora).')
+    R = note(ws, R, f'Incluye {tipos_str} y VIF. Menos personas con transgresión es mejora.')
 
     # ── 8. TIPOS DE TRANSGRESIÓN ──────────────────────────────────────────────
     R = sec(ws, R, '8', f'Tipos de Transgresión (% sobre N={N_seg} pacientes con seguimiento)')
@@ -533,7 +540,8 @@ def build_seguimiento(wb, seg, N_total, N_seg, DC, seg_tiempo=None):
         p1v = round(n1v/N_seg*100,1); p2v = round(n2v/N_seg*100,1)
         R = drow(ws, R, ['Violencia Intrafamiliar (VIF)', n1v, p1v, n2v, p2v,
                          cambio(p1v, p2v, mejor_si_sube=False)], alt=len(DC['tr_sn'])%2==0)
-    R = note(ws, R, f'% sobre N={N_seg}. % no suman 100% (un paciente puede cometer más de un tipo). ↑ Reducción (mejora).')
+    R = note(ws, R, f'% sobre N={N_seg}. % no suman 100% (un paciente puede cometer más de un tipo). '
+                    'Mejora = menos personas con ese tipo de transgresión.')
 
     ws.freeze_panes = 'B5'
     ws.page_setup.orientation = 'portrait'

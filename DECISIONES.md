@@ -578,6 +578,20 @@ con solo el código hasta que lleguen sus nombres.
 
 ## Análisis
 
+### Los informes de seguimiento dicen "Mejora" o "Empeora", no flechas
+**Regla.** En el Excel de seguimiento, la columna "Cambio" dice "Mejora",
+"Empeora" o "Sin cambio", y la nota de cada sección dice qué cuenta como mejora
+en ella. En el Word, el texto dice "mejoró de … a …", "empeoró de … a …" o "sin
+cambio". Ningún informe de seguimiento usa "↑" ni "↓" para el cambio. Pruebas en
+`tests/test_seguimiento_textos.py`.
+
+**Fundamento.** La flecha marcaba la mejora, no la dirección del valor: en
+consumo y transgresión "↑" quería decir que el número bajó, y la nota lo
+aclaraba con "↑ Reducción del consumo". Una flecha hacia arriba se lee como
+"subió". La palabra dice lo que importa sin tener que leer la nota.
+
+*2026-12-12*
+
 ### Los informes de seguimiento explican la cobertura y avisan cuando hay pocos pacientes
 **Regla.** El Excel, el Word y el PowerPoint de seguimiento dicen la cobertura
 con sus dos números ("Seguimiento: 26,9% (7 de 26 pacientes con 90 días o más

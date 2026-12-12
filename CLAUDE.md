@@ -118,28 +118,38 @@ La numeración no se cambia: otros documentos citan estas reglas por número.
     automáticas de GitHub (pestaña Actions) tienen que estar en verde para ese
     commit. Ver DECISIONES.md, "Las versiones se fijan exactas". Subir y
     reiniciar van seguidos, sin dejar pasar tiempo entre uno y otro.
-    **Quién junta con `main`.** Los chats en la nube nunca juntan con `main`:
-    ni merge ni push. Claude Code puede juntar **solo** cuando Rodrigo lo pide en
-    ese mismo mensaje y dice en él que está frente al computador. Una aprobación
-    de un mensaje anterior, un "cuando termines" o un "después junta" no
-    alcanzan: si falta cualquiera de las dos cosas, Claude deja la rama lista y
-    avisa. Después del merge, Claude le pide a Rodrigo el Reboot y no da nada por
+    **Quién junta con `main`: en dos pasos.** Así Rodrigo no espera frente al
+    computador mientras corren las pruebas. Vale para Claude Code y para los
+    chats en la nube.
+    1. **"Junta".** Claude junta la rama con el `main` más reciente en su copia
+       y corre la suite completa. Sube el resultado a la misma rama, nunca a
+       `main`: así Actions prueba justo lo que se va a publicar, y el trabajo no
+       se pierde si el contenedor de la nube se reinicia. Con la suite y Actions
+       en verde, avisa: "listo, solo falta publicar". Este paso no publica nada.
+    2. **"Publica, estoy frente al computador".** Solo con esa frase, en ese
+       mismo mensaje, Claude sube a `main` el mismo commit del paso 1, sin
+       cambios. Si `main` avanzó entre medio, vuelve al paso 1 y avisa. Una
+       aprobación de un mensaje anterior, un "cuando termines" o un "publica"
+       sin decir que está frente al computador no alcanzan.
+    Después de publicar, Claude le pide a Rodrigo el Reboot y no da nada por
     terminado hasta que él confirma que lo hizo. Con esa confirmación, Claude
-    corre `python monitor/revisar_app.py` contra la app real y le confirma a
-    Rodrigo dos cosas: que la pantalla de acceso cargó sin error y que la
-    versión del pie coincide con la de `main`. Si el monitor falla, se dice así,
-    con su salida, y se trata como incidente. El Reboot sigue siendo
+    revisa la app real con el monitor: `python monitor/revisar_app.py` en el
+    computador de Rodrigo, o el monitor de Actions (`monitor_app.yml`, "Run
+    workflow") desde un chat en la nube, que no llega a `streamlit.app` (regla
+    9). Le confirma dos cosas: que la pantalla de acceso cargó sin error y que
+    la versión del pie coincide con la de `main`. Si el monitor falla, se dice
+    así, con su salida, y se trata como incidente. El Reboot sigue siendo
     obligatorio después de cada merge, aunque la app ya recargue `pipeline/`
-    sola, hasta que Rodrigo decida quitarlo. El monitor de Actions
-    (`monitor_app.yml`) avisa por correo si la app muestra un error o corre una
-    versión vieja. Ver INCIDENTES.md, 2026-12-10, y DECISIONES.md, "La app
+    sola, hasta que Rodrigo decida quitarlo. El monitor de Actions también corre
+    solo cada 30 minutos y avisa por correo si la app muestra un error o corre
+    una versión vieja. Ver INCIDENTES.md, 2026-12-10, y DECISIONES.md, "La app
     vuelve a cargar `pipeline/` sola".
 11. *(Solo chats en la nube.)* En el contenedor de Claude, `git push` con el
     token dentro de la URL falla con "unexpected disconnect while reading
     sideband packet". No es el token: el proxy del contenedor hace que el `POST`
     final salga sin credencial y GitHub responde 401. Se resuelve mandando la
-    credencial como cabecera explícita. El push va siempre a una rama propia,
-    nunca a `main` (regla 10):
+    credencial como cabecera explícita. El push va a una rama propia; a `main`
+    solo en el paso 2 de la regla 10:
 
     ```
     AUTH=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
@@ -148,9 +158,8 @@ La numeración no se cambia: otros documentos citan estas reglas por número.
     ```
 
     Después, avisar a Rodrigo el nombre de la rama, que las pruebas de Actions
-    estén en verde y qué revisar después del Reboot. Desde un chat en la nube el
-    merge nunca lo hace Claude: lo hace Rodrigo, o Claude Code en su computador
-    con las condiciones de la regla 10.
+    estén en verde y qué revisar después del Reboot. El merge sigue los dos
+    pasos de la regla 10.
 
 ## Trabajo con Git en el computador de Rodrigo (Claude Code local)
 
@@ -169,11 +178,12 @@ centros.
   publica nada: se puede hacer sin pedir permiso aparte.
 - **Juntar con `main` (regla 10).** Claude Code deja siempre la rama lista:
   pruebas locales, commit, push de la rama, Actions en verde, y una nota con qué
-  revisar después del Reboot. Junta con `main` solo si Rodrigo lo pide en ese
-  mismo mensaje diciendo que está frente al computador; una aprobación anterior
-  o "cuando termines" no vale. Después del merge: push de `main`, Actions en
-  verde, pedirle el Reboot, esperar su confirmación, correr
-  `python monitor/revisar_app.py` y confirmarle que la app cargó y que la
+  revisar después del Reboot. Con "junta", junta la rama con el `main` más
+  reciente, corre la suite completa, sube el resultado a la rama (no a `main`)
+  y avisa "listo, solo falta publicar". Con "publica, estoy frente al
+  computador", en ese mismo mensaje, sube ese mismo commit a `main`, espera
+  Actions en verde, pide el Reboot, espera su confirmación, corre
+  `python monitor/revisar_app.py` y le confirma que la app cargó y que la
   versión del pie es la de `main`. Ver INCIDENTES.md, 2026-12-10: un merge sin
   Reboot dejó la app caída unas 5,5 horas.
 - **Mensajes de commit:** PowerShell 5.1 corta los mensajes con comillas.

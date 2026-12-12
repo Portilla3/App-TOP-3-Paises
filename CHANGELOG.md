@@ -6,6 +6,24 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 ---
 
+## 2026-12-12
+
+- Informes de seguimiento: el cambio entre TOP 1 y TOP 2 se dice en palabras y
+  no con flechas. En el Excel, la columna "Cambio" dice "Mejora", "Empeora" o
+  "Sin cambio" (antes "↑", "↓" o "–"; "–" queda solo cuando falta uno de los
+  dos valores), en verde y rojo como antes, y cada nota de sección dice qué es
+  una mejora ahí ("Mejora = menos días de consumo.", "Mejora = puntaje más
+  alto.", etc.). La columna se ensanchó para que quepa "Sin cambio". En el
+  Word, `flecha()` pasó a `sentido_cambio()` y escribe "mejoró de 40.0 a 50.0",
+  "empeoró de …" o "sin cambio". Pruebas en `tests/test_seguimiento_textos.py`,
+  que generan el Excel y el Word y revisan que no quede ninguna flecha.
+- CLAUDE.md, regla 10: el merge a `main` va en dos pasos. Con "junta", Claude
+  junta, corre la suite y sube el resultado a la rama sin tocar `main` ("listo,
+  solo falta publicar"); con "publica, estoy frente al computador", sube ese
+  commit a `main` y pide el Reboot. Vale también para los chats en la nube, que
+  revisan la app con el monitor de Actions. Reglas 11 y el apartado de Git y
+  `QALAT_ARRANQUE_CHAT.md` ajustados.
+
 ## 2026-12-11
 
 - Informes de seguimiento (Excel, Word y PowerPoint): la cobertura se escribe
