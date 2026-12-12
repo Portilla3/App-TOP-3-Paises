@@ -13,6 +13,64 @@ costo asumido y lección. La lección es la parte que sirve; lo demás es regist
 
 ---
 
+## 2026-12-11 · Error de un instante al tomar el merge: dos sesiones chocaron al recargar `pipeline/` · cerrado el mismo día
+
+**Quién avisó.** Rodrigo, revisando el log de Streamlit después del Reboot.
+Ningún país reportó nada.
+
+**Síntoma.** A las 17:28:46 UTC (14:28:46 hora de Chile), cuando la app tomó los
+merges de `44e938d`, `5c278a0` y `77787ea` (subidos entre las 17:23:46 y las
+17:24:01 UTC), el log mostró `KeyError: 'pipeline.panel.data'` en `app.py`,
+línea 33, dentro del bloque de `recarga_pipeline`. Un segundo después decía
+"Updated app!" y la app cargaba bien.
+
+**Duración.** Alrededor de un segundo en el log. Quien tenía la app abierta en
+ese momento pudo ver un recuadro rojo hasta que su sesión volvió a ejecutarse.
+No se pudo confirmar si alguien lo vio.
+
+**Causa.** Una carrera entre dos sesiones de la app.
+- Cuando llega un cambio, Streamlit anota, en cada sesión abierta, que debe
+  sacar de la memoria los módulos del proyecto, `pipeline.*` incluidos. Lo hace
+  al empezar la siguiente ejecución de esa sesión, antes del código de la app,
+  así que no pasa por el candado de `recarga_pipeline` (Streamlit 1.66.1,
+  `LocalSourcesWatcher.flush_pending_evictions`).
+- Una sesión estaba dentro del candado importando `pipeline.panel.data` y otra,
+  al empezar, sacó los `pipeline.*`. Python terminó de cargar el módulo, lo
+  buscó en la memoria para dejarlo listo y ya no estaba.
+- Se reprodujo con dos hilos y da exactamente el mismo error.
+
+Había una segunda carrera del mismo tipo, todavía sin consecuencias. `app.py`
+importaba seis módulos de `pipeline` dentro de funciones, fuera del candado, y
+algunos archivos de `pipeline/` hacían lo mismo. Si una sesión cargaba uno de
+esos módulos justo cuando otra descartaba `pipeline/` por código nuevo, podía
+cortarse igual.
+
+**Arreglo.** Rama `fix/carrera-recarga-pipeline`.
+- `app.py` importa dentro de `recarga_pipeline.intentos_de_importacion()`. Si la
+  importación se corta con `KeyError` o `ImportError`, se anota en el log, se
+  limpia `pipeline.*` y se intenta de nuevo, hasta tres veces, con medio
+  segundo entre intentos. Un error de código de verdad se sigue viendo después
+  del tercer intento.
+- Todas las importaciones de `pipeline` de la app van en ese bloque, que tiene
+  el candado: las seis de `app.py` que estaban dentro de funciones, las de
+  `kpis_centro.py`, `config.py` y `runner.py`, y los módulos que importan los
+  Excel al generarse (`encabezado_informe`, `cambio_consumo`).
+- Pruebas en `tests/test_recarga_pipeline.py`: el choque de hoy con y sin
+  reintento, y tres pruebas que fallan si vuelve a aparecer una importación de
+  `pipeline` fuera del bloque.
+
+**Costo.** Lo que queda sin cubrir: un reporte Excel que se genera justo
+cuando otra sesión descarta `pipeline/` puede fallar con un mensaje de error.
+Se vuelve a pedir y sale. Solo puede pasar en los segundos que siguen a un
+merge.
+
+**Lección.** El candado protege contra nuestro propio código, no contra el de
+Streamlit. Cuando la limpieza la hace otro, lo que sirve es poder reintentar.
+Y una importación dentro de una función es una importación que no pasa por el
+candado.
+
+---
+
 ## 2026-12-10 · La app TOP cayó unas 5 h 36 min por no reiniciar después del merge `0b4c301` · tercera vez con la misma causa · cerrado el mismo día
 
 **Quién avisó.** La contraparte de México CIJ, por WhatsApp a Rodrigo a las

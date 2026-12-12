@@ -14,6 +14,8 @@ Diseño:
 """
 import pandas as pd
 
+from pipeline.panel.seguimiento_core import calcular_seguimiento
+
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # UMBRALES DEL SEMÁFORO DE ACTIVIDAD (días desde el último registro)
@@ -214,8 +216,6 @@ def continuidad_por_centro(df, hoy=None):
         pd.DataFrame con columnas: centro, n_pacientes, n_con_top2,
         pct_aplicacion (float 0-100). Ordenado descendente por pct_aplicacion.
     """
-    from pipeline.panel.seguimiento_core import calcular_seguimiento
-
     columnas = ['centro', 'n_pacientes', 'n_con_top2', 'pct_aplicacion']
     if df is None or df.empty or 'centro' not in df.columns:
         return pd.DataFrame(columns=columnas)

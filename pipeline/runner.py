@@ -5,6 +5,10 @@ import sys, os, re, tempfile, shutil, importlib.util, types
 from io import BytesIO
 from pathlib import Path
 
+# Arriba y no dentro de una función, para que se cargue dentro del candado de
+# app.py (recarga_pipeline.py, INCIDENTES.md 2026-12-11).
+from pipeline.wide_top import procesar_wide
+
 PIPELINE_DIR = Path(__file__).parent
 REPO_ROOT    = PIPELINE_DIR.parent   # raíz del repo: necesaria para que los
                                      # subprocesos puedan importar 'pipeline.*'
@@ -466,8 +470,7 @@ def run_paquetes_centros(wide_path, keys_sel=None, progress_cb=None, raw_input_p
             try:
                 if raw_input_path and os.path.exists(raw_input_path):
                     # Regenerar Wide completa filtrada por centro (todas las hojas correctas)
-                    from pipeline.wide_top import procesar_wide as _pw
-                    res_c = _pw(raw_input_path, filtro_centro=centro)
+                    res_c = procesar_wide(raw_input_path, filtro_centro=centro)
                     fd_w, wide_centro_path = tempfile.mkstemp(suffix='.xlsx', prefix='qalat_wc_')
                     os.close(fd_w)
                     with open(wide_centro_path, 'wb') as f:

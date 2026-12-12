@@ -92,5 +92,5 @@ def test_el_monitor_calcula_la_version_con_la_misma_funcion_que_el_servidor():
     codigo = _leer('monitor', 'revisar_app.py')
     assert "recarga_pipeline.huella(RAIZ / 'pipeline')" in codigo
     app = _leer('app.py')
-    assert "pipeline_al_dia(os.path.join(_RAIZ, 'pipeline'))" in app
+    assert "intentos_de_importacion(os.path.join(_RAIZ, 'pipeline'))" in app
     assert "st.caption(f'Versión {_pipeline_version.corta}')" in app
