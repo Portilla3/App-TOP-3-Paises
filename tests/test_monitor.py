@@ -94,3 +94,73 @@ def test_el_monitor_calcula_la_version_con_la_misma_funcion_que_el_servidor():
     app = _leer('app.py')
     assert "intentos_de_importacion(os.path.join(_RAIZ, 'pipeline'))" in app
     assert "st.caption(f'Versión {_pipeline_version.corta}')" in app
+
+
+# ── Plazo desde la publicación y revisión después de un push (2026-12-12) ────
+
+def test_la_hora_de_publicacion_es_la_primera_ejecucion_en_main():
+    """Con el merge en dos pasos, el commit se prueba primero en su rama y se
+    publica después. Cuenta solo cuando llegó a main."""
+    sha = 'e16893c' + '0' * 33
+    runs = [
+        {'head_sha': sha, 'head_branch': 'fix/x', 'event': 'push', 'created_at': '2026-12-12T15:50:28Z'},
+        {'head_sha': sha, 'head_branch': 'main', 'event': 'push', 'created_at': '2026-12-12T15:56:13Z'},
+        {'head_sha': sha, 'head_branch': 'main', 'event': 'dynamic', 'created_at': '2026-12-12T15:56:12Z'},
+        {'head_sha': 'otro', 'head_branch': 'main', 'event': 'push', 'created_at': '2026-12-12T10:00:00Z'},
+    ]
+    from datetime import datetime, timezone
+    esperado = datetime(2026, 12, 12, 15, 56, 12, tzinfo=timezone.utc).timestamp()
+    assert m.publicado_en_desde_runs(runs, sha) == esperado
+    assert m.publicado_en_desde_runs(runs[:1], sha) is None
+
+
+def _revisor(respuestas):
+    """Imita `revisar`: devuelve las respuestas en orden y anota los minutos."""
+    vistos = []
+
+    def revisar(url, version_main, minutos, gracia):
+        vistos.append(round(minutos))
+        version = respuestas[min(len(vistos), len(respuestas)) - 1]
+        texto = ACCESO.replace('abcdef0123', version) if version != 'error' else 'Traceback ImportError'
+        return m.evaluar([texto], version == 'error', MAIN, minutos, gracia)
+    return revisar, vistos
+
+
+def test_tras_publicar_termina_bien_cuando_aparece_la_version_nueva():
+    revisar, vistos = _revisor(['1111111111', '1111111111', 'abcdef0123'])
+    esperas = []
+    estado, detalle = m.tras_publicar('u', MAIN, 1, revisar, esperas.append, lambda t: None)
+    assert estado == 'ok' and 'versión de main' in detalle
+    assert vistos == [5, 10, 15]          # a los 5 min y cada 5
+    assert esperas[0] == 4 * 60           # espera hasta los 5 min
+
+
+def test_tras_publicar_falla_si_a_los_35_min_sigue_la_version_vieja():
+    """Es el caso de las caídas: se publicó y no se hizo el Reboot."""
+    revisar, vistos = _revisor(['1111111111'])
+    estado, detalle = m.tras_publicar('u', MAIN, 0, revisar, lambda s: None, lambda t: None)
+    assert estado == 'error' and 'código viejo' in detalle
+    assert vistos[-1] == m.LIMITE_TRAS_PUBLICAR_MIN == 35
+
+
+def test_tras_publicar_un_error_de_un_instante_se_mira_de_nuevo():
+    revisar, vistos = _revisor(['error', 'abcdef0123'])
+    estado, _ = m.tras_publicar('u', MAIN, 5, revisar, lambda s: None, lambda t: None)
+    assert estado == 'ok' and len(vistos) == 2
+
+
+def test_tras_publicar_un_error_que_sigue_es_falla():
+    revisar, vistos = _revisor(['error'])
+    estado, detalle = m.tras_publicar('u', MAIN, 5, revisar, lambda s: None, lambda t: None)
+    assert estado == 'error' and 'ImportError' in detalle and len(vistos) == 2
+
+
+def test_el_monitor_corre_despues_de_cada_push_a_main():
+    flujo = _leer('.github', 'workflows', 'monitor_app.yml')
+    assert re.search(r'on:\n  push:\n    branches: \[main\]', flujo)
+    assert '--tras-publicar' in flujo
+    assert 'github.event.repository.pushed_at' in flujo
+    # Cola propia por tipo de ejecución, y tiempo para la revisión completa.
+    assert 'group: monitor-app-${{ github.event_name }}' in flujo
+    limite = int(re.search(r'timeout-minutes: (\d+)', flujo).group(1))
+    assert limite > m.LIMITE_TRAS_PUBLICAR_MIN + 5

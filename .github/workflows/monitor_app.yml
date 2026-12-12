@@ -1,13 +1,20 @@
-# Abre la app TOP cada 30 minutos con un navegador sin pantalla y falla si ve un
-# error o si la app corre una versión de pipeline/ distinta de main. Si falla,
-# GitHub avisa por correo. Ver monitor/revisar_app.py e INCIDENTES.md,
-# 2026-12-10.
+# Abre la app TOP con un navegador sin pantalla y falla si ve un error o si la
+# app corre una versión de pipeline/ distinta de main. Si falla, GitHub avisa
+# por correo. Ver monitor/revisar_app.py e INCIDENTES.md, 2026-12-10.
+#
+# Corre después de cada push a main, que es cuando hubo las caídas: mira a los
+# 5 minutos y cada 5 hasta ver la versión nueva, y falla si a los 35 sigue la
+# vieja (falta el Reboot). También cada 30 minutos, como respaldo: GitHub se
+# salta muchas de esas ejecuciones programadas (el 2026-12-11 corrió una vez en
+# 24 horas), pero no se salta las de un push.
 #
 # Sin secretos: solo mira la pantalla de acceso, nunca inicia sesión y no ve
 # datos de pacientes. El registro es público: no guarda capturas.
 name: Monitor de la app TOP
 
 on:
+  push:
+    branches: [main]
   schedule:
     # Minutos 7 y 37 de cada hora, fuera de la hora en punto, cuando GitHub
     # más atrasa las ejecuciones programadas.
@@ -16,15 +23,19 @@ on:
 
 permissions:
   contents: read
+  # Para preguntar a GitHub cuándo llegó el commit a main (solo lectura).
+  actions: read
 
 concurrency:
-  group: monitor-app
+  # Una cola por tipo: una ejecución programada no cancela una revisión
+  # después de publicar que esté esperando turno.
+  group: monitor-app-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
   revisar:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 50   # la revisión después de un push dura hasta 40 min
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,4 +48,9 @@ jobs:
           python -m pip install playwright==1.66.0
           python -m playwright install --with-deps chromium
       - name: Revisar la app
-        run: python monitor/revisar_app.py
+        env:
+          # En un push, la hora en que llegó a main; vacío en las demás.
+          MONITOR_PUBLICADO_EN: ${{ github.event_name == 'push' && github.event.repository.pushed_at || '' }}
+          GITHUB_TOKEN: ${{ github.token }}
+          MODO: ${{ github.event_name == 'push' && '--tras-publicar' || '' }}
+        run: python monitor/revisar_app.py $MODO
