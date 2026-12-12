@@ -173,6 +173,26 @@ def sentido_cambio(v1,v2,mejor_si_sube=True):
     mejoro=(v2>v1)==mejor_si_sube
     return f'{"mejoró" if mejoro else "empeoró"} de {v1} a {v2}'
 
+def frase_mayor_mejora(salud):
+    """Frase bajo el gráfico de salud y calidad de vida (escala 0–20).
+
+    Nombra la dimensión que más subió entre TOP 1 y TOP 2. Antes elegía la de
+    promedio más alto en TOP 2, que no es lo mismo: podía decir "Mayor mejora en
+    Salud Física (empeoró de 12.0 a 11.5)". Si ninguna subió, lo dice. Las
+    dimensiones sin datos en TOP 1 o TOP 2 no compiten.
+    """
+    escala = 'Escala 0–20; línea punteada = punto medio (10).'
+    con_datos = [s for s in salud
+                 if s.get('nv1') and s.get('nv2')
+                 and not pd.isna(s['m1']) and not pd.isna(s['m2'])]
+    if not con_datos:
+        return escala
+    mejor = max(con_datos, key=lambda s: round(s['m2'] - s['m1'], 1))
+    if round(mejor['m2'] - mejor['m1'], 1) <= 0:
+        return f'Ninguna dimensión mejoró entre el ingreso y el seguimiento. {escala}'
+    return (f'Mayor mejora en {mejor["label"]} '
+            f'({sentido_cambio(mejor["m1"], mejor["m2"], True)}). {escala}')
+
 # ── Detección de columnas ─────────────────────────────────────────────────────
 def detectar_columnas(cols):
     col_set=set(cols)
@@ -727,8 +747,7 @@ def build_word(R):
         if fig_sal:
             buf,w=fig_to_img(fig_sal,13)
             add_picture_kwnext(doc,buf,w)
-            mejor=max(R['salud'],key=lambda s:s['m2'])
-            add_body(doc,f'Mayor mejora en {mejor["label"]} ({sentido_cambio(mejor["m1"],mejor["m2"],True)}). Escala 0–20; línea punteada = punto medio (10).')
+            add_body(doc,frase_mayor_mejora(R['salud']))
             add_note(doc,f'N: TOP1={R["salud"][0]["nv1"]}, TOP2={R["salud"][0]["nv2"]}.')
 
     add_subsection(doc,'4.2. Condiciones de Vivienda — Ingreso vs Seguimiento')

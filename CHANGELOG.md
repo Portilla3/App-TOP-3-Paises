@@ -8,6 +8,14 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 ## 2026-12-12
 
+- Word de seguimiento, sección 4.1: "Mayor mejora en …" nombra la dimensión de
+  salud que más subió entre TOP 1 y TOP 2. Antes elegía la de promedio más alto
+  en TOP 2 y podía escribir "Mayor mejora en Salud Física (empeoró de 15.0 a
+  14.0)". Si ninguna subió, dice "Ninguna dimensión mejoró entre el ingreso y
+  el seguimiento.". Una dimensión sin datos en TOP 1 o TOP 2 no compite.
+  Función nueva `frase_mayor_mejora` en `pipeline/word_seg.py`. Pruebas en
+  `tests/test_mayor_mejora_word.py`, una con un Word generado donde la
+  dimensión más alta en TOP 2 es la que bajó.
 - Informes de seguimiento: el cambio entre TOP 1 y TOP 2 se dice en palabras y
   no con flechas. En el Excel, la columna "Cambio" dice "Mejora", "Empeora" o
   "Sin cambio" (antes "↑", "↓" o "–"; "–" queda solo cuando falta uno de los
