@@ -1,15 +1,15 @@
 # QALAT · Reglas de cálculo
 
-Cómo se cuenta cada cosa en este sistema, y por qué. Última revisión: 18 de
-noviembre de 2026.
+Cómo se cuenta cada cosa en este sistema, y por qué. Última revisión:
+2026-12-13.
 
 Este documento no describe el estado del proyecto ni lo que falta hacer: eso
 vive en el documento de estado. Acá están solo los criterios, que cambian mucho
 menos y que hay que respetar al programar cualquier reporte, gráfico o consulta.
 
 **Si una regla de acá se rompe, el sistema avisa.** Cada una tiene su prueba en
-`tests/` (223 pruebas al 30 de octubre de 2026, incluida la que genera los seis
-reportes con datos sintéticos), que se corren con `python -m pytest tests/ -v`. Escribir la regla no alcanzó nunca: la convención
+`tests/` (más de 700 pruebas, incluida la que genera los seis reportes con datos
+sintéticos), que se corren con `python -m pytest tests/ -v`. Escribir la regla no alcanzó nunca: la convención
 del sexo estaba escrita desde el 28 de agosto y seis módulos la incumplían, y la
 regla de que `validacion_top.py` es la única fuente de criterios estaba escrita
 el mismo día mientras el clasificador de sustancias seguía copiado en diez
@@ -102,6 +102,21 @@ gente que ya atendía. Nunca tuvieron línea base y no la van a tener.
 ingreso" de la Base Wide, con su centro, código, fecha y etapa, para que el país
 corrija la etapa si está mal registrada. No cuentan en ninguna cifra.
 
+### Las tarjetas de actividad cuentan todos los ingresos
+
+Las tarjetas "Pacientes ingresados" (panel del país y del centro) e "Ingresos
+del mes" (panel del centro) miden actividad de carga, no línea base: cuentan
+todos los TOP de ingreso registrados, uno por episodio, incluidos los tardíos y
+los de fecha de ingreso inválida. Los gráficos del perfil al ingreso, la Base
+Wide y los reportes siguen solo con línea base, así que la tarjeta puede mostrar
+más pacientes que los gráficos; el aviso desplegable del panel lo explica.
+
+**Por qué.** Un centro que cargó un ingreso tiene que verlo contado en su
+actividad, aunque ese TOP no sirva para describir cómo llegó la persona.
+Decidido el 2026-12-10.
+
+`lineas_base(df, regla_30_dias=False)`
+
 ### La sustancia principal se toma siempre del TOP 1
 
 En cualquier análisis de evolución, la sustancia principal es la declarada al
@@ -165,17 +180,20 @@ un cero falso. Y no es una decisión de análisis, es leer lo que el instrumento
 hizo: un mexicano no puede elegir heroína, no está en su lista, así que la
 escribió en el campo de otra sustancia.
 
-| | Perú | Ecuador | El Salvador | México |
-|---|---|---|---|---|
-| | Alcohol | Alcohol | Alcohol | Alcohol |
-| | Marihuana | Marihuana | Marihuana | Marihuana |
-| | Pasta Base | Pasta Base/basuco | **Crack** | **Metanfetamina (cristal)** |
-| | Cocaína | Cocaína | Cocaína | **Cocaína/crack (piedra)** |
-| | Sedantes | Sedantes | Sedantes | Sedantes |
-| | | **Heroína** | | |
-| | Otra sustancia | Otra sustancia | Otra sustancia | Otra sustancia |
+| | Perú | Bolivia | Ecuador | El Salvador | Honduras | México |
+|---|---|---|---|---|---|---|
+| | Alcohol | Alcohol | Alcohol | Alcohol | Alcohol | Alcohol |
+| | Marihuana | Marihuana | Marihuana | Marihuana | Marihuana | Marihuana |
+| | Pasta Base | Pasta Base | Pasta Base/basuco | **Crack** | **Crack** | **Metanfetamina (cristal)** |
+| | Cocaína | Cocaína | Cocaína | Cocaína | Cocaína | **Cocaína/crack (piedra)** |
+| | Sedantes | Sedantes | Sedantes | Sedantes | **Metanfetamina (cristal)** | Sedantes |
+| | | | **Heroína** | | | |
+| | Otra sustancia | Otra sustancia | Otra sustancia | Otra sustancia | Otra sustancia | Otra sustancia |
 
 Seis categorías por país, siete en Ecuador. Siempre la última es Otra sustancia.
+México vale para sus cuatro instituciones. Bolivia usa la lista de Perú. En
+Honduras la metanfetamina (cristal) reemplaza a los sedantes; tranquilizantes y
+pastillas van en Otra sustancia.
 
 `CATEGORIAS_POR_PAIS` · `clasificar_sustancia(texto, pais)`
 
@@ -264,10 +282,13 @@ Hombre, Mujer y Otro, aunque alguna venga en cero. "Otro" es una respuesta, no u
 dato faltante, así que entra al N válido. Al 2026-09-02 hay dos personas que la
 eligieron, una en Perú y una en Ecuador.
 
-### Los rótulos del cambio no hablan de mejoría
+### La clasificación por paciente no habla de mejoría; la comparación del grupo sí
 
-Se dice "disminuyó" y "aumentó", no "mejoró" ni "empeoró". Ver la regla del
-índice de cambio fiable.
+La clasificación del cambio de cada paciente dice "disminuyó" y "aumentó", no
+"mejoró" ni "empeoró" (ver la regla del índice de cambio fiable). La comparación
+de promedios y porcentajes del grupo en los informes de seguimiento dice
+"Mejora", "Empeora" o "Sin cambio" (ver "Los informes de seguimiento dicen el
+cambio en palabras").
 
 ---
 
@@ -310,11 +331,22 @@ registros que debía excluir, sin avisar.
 ### El país se lee de los datos, no del nombre del archivo
 
 La columna existe en los dos formatos: `pais` en la tabla de Supabase y
-`pais_TOP1` en el Base Wide. Solo si falta se deduce por las columnas de días que
-traen datos, y esa deducción mira el contenido y no la presencia de la columna:
-el Base Wide genera columnas para todas las sustancias del sistema, llenas o no.
+`pais_TOP1` en el Base Wide. Si falta, el país sale de los códigos de centro,
+comparados con la lista del formulario de cada país. Si tampoco están, las
+sustancias sirven solo cuando son exclusivas de un formulario: la heroína dice
+Ecuador, y crack junto con metanfetamina dice Honduras. La pasta base sola (Perú
+y Bolivia), el crack solo (El Salvador y Honduras) y la metanfetamina sola
+(México y Honduras) dejan el país como desconocido, y se muestran todas las
+categorías. Esa deducción mira el contenido y no la presencia de la columna: el
+Base Wide genera columnas para todas las sustancias del sistema, llenas o no.
 
-`detectar_pais()`
+**Por qué.** Un país desconocido no recorta nada; un país equivocado sí. Antes,
+un archivo de Bolivia sin columna de país se habría declarado Perú, y uno de
+Honduras sin metanfetamina, El Salvador. En la base la columna `pais` siempre
+viene, así que esto solo cuenta para un Excel subido a mano. Decidido el
+2026-11-24 y ajustado el 2026-12-08.
+
+`detectar_pais()` · `centros_por_pais()`
 
 ---
 
@@ -333,10 +365,11 @@ crack en Perú no es un faltante, es una sustancia que su formulario no pregunta
 
 | Sustancia | Filtro |
 |---|---|
-| alcohol, marihuana, cocaina, sedantes, otra_sust | sin filtro, las preguntan los siete |
-| pastabase | `AND pais IN ('Perú','Ecuador')` |
-| crack | `AND pais = 'El Salvador'` |
-| metanfetamina | `AND pais LIKE 'México%'` |
+| alcohol, marihuana, cocaina, otra_sust | sin filtro, las preguntan los nueve formularios |
+| sedantes | `AND pais <> 'Honduras'` |
+| pastabase | `AND pais IN ('Perú','Ecuador','Bolivia')` |
+| crack | `AND pais IN ('El Salvador','Honduras')` |
+| metanfetamina | `AND (pais LIKE 'México%' OR pais = 'Honduras')` |
 | heroina | `AND pais = 'Ecuador'` |
 
 El `LIKE` es necesario porque conviven México, México CIJ, México Mahanaim y
@@ -353,7 +386,7 @@ informes.
 
 ### El promedio de consumo por día no acepta negativos, y no tiene máximo
 
-Los siete formularios bloquean un promedio por día menor que cero. No hay tope,
+Los formularios bloquean un promedio por día menor que cero. No hay tope,
 porque la unidad cambia por sustancia y país. Los 73 valores imposibles que ya
 existían quedan como están: el promedio no entra en ningún indicador, solo en la
 base Wide. Decidido el 2026-10-27.
@@ -415,6 +448,60 @@ disminución o aumento, de modo que esas dos categorías quedan sobredimensionad
 respecto de lo que informaría el estándar. Por eso los rótulos no hablan de
 mejoría.
 
+**Alcance.** Esta regla es para la clasificación del cambio por paciente
+(Abstinencia, Disminuyó, Sin cambio, Aumentó). No aplica a la columna "Cambio"
+del Excel de seguimiento, que compara promedios o porcentajes del grupo y dice
+"Mejora" o "Empeora". Aclarado el 2026-12-12.
+
+### Los informes de seguimiento dicen el cambio en palabras
+
+En el Excel de seguimiento, la columna "Cambio" dice "Mejora", "Empeora" o "Sin
+cambio" ("–" solo cuando falta uno de los dos valores), y la nota de cada
+sección dice qué cuenta como mejora en ella ("Mejora = menos días de consumo.",
+"Mejora = puntaje más alto."). En el Word, el texto dice "mejoró de … a …",
+"empeoró de … a …" o "sin cambio". Ningún informe de seguimiento usa "↑" ni "↓"
+para el cambio.
+
+**Por qué.** La flecha marcaba la mejora, no la dirección del valor: en consumo
+y transgresión "↑" quería decir que el número bajó. Una flecha hacia arriba se
+lee como "subió". La palabra dice lo que importa sin tener que leer la nota.
+Decidido el 2026-12-12.
+
+`sentido_cambio()`
+
+### Los informes de seguimiento explican la cobertura y avisan cuando hay pocos pacientes
+
+El Excel, el Word y el PowerPoint de seguimiento dicen la cobertura con sus dos
+números ("Seguimiento: 26,9% (7 de 26 pacientes con 90 días o más desde su
+primer TOP).") y, si la comparación usa más pacientes que esos, por qué ("La
+comparación usa los 8 con TOP 2; 1 tiene TOP 2 antes de los 90 días."). Cuando
+la comparación tiene menos de 30 pacientes con TOP 2, agregan bajo el
+encabezado: "Con pocos pacientes, las diferencias pequeñas pueden deberse al
+azar."
+
+**Por qué.** Las tablas comparan a todos los que tienen TOP 2; la cobertura
+cuenta solo a quienes ya pasaron el plazo para tenerlo, y sin explicarlo las
+cifras no cuadraban. Con menos de 30 pacientes un cambio de pocos puntos puede
+ser azar, y los informes no muestran pruebas de significación. El 30 lo fijó
+Rodrigo el 2026-12-11.
+
+`textos_cobertura()` · `aviso_pocos_pacientes()` · `N_MIN_COMPARACION`
+
+### El período de los reportes parte en el primer TOP
+
+En "Filtros para reportes analíticos", el período por defecto va desde el mes
+del primer TOP del país, o del centro elegido, hasta el mes actual. El primer
+TOP es la fecha de entrevista más antigua, la misma columna con la que se filtra
+el período. Sin datos, el período es el mes actual. Al cambiar de centro, el
+período vuelve a su valor por defecto. Los informes escriben el período en
+palabras: "febrero a diciembre de 2026".
+
+**Por qué.** El período partía siempre en enero de hace cuatro años, cuando
+ningún país tiene TOP antes de 2025. Una fecha fija quedaría mal para el próximo
+país que se sume. Decidido el 2026-12-11.
+
+`primer_mes_top()`
+
 ---
 
 ## 8. Arquitectura
@@ -439,9 +526,11 @@ después de cualquier cambio:
 python tools/verificar_coincidencia.py respaldo_top_registros_AAAA-MM-DD.xlsx
 ```
 
-Las tarjetas del panel cuentan igual que los gráficos que tienen debajo:
-"Pacientes ingresados" sale de `lineas_base()` (episodios), y el desglose de
-"Total de registros" suma el total.
+"Pacientes ingresados" sale de `lineas_base()` (episodios), sin la regla de 30
+días: puede contar más que los gráficos que tiene debajo, y el aviso del panel
+dice cuántos ingresos quedan fuera de la línea base (ver "Las tarjetas de
+actividad cuentan todos los ingresos"). El desglose de "Total de registros"
+suma el total.
 
 Compara país por país y centro por centro: pacientes contados, N válido,
 distribución de sustancia principal, porcentaje de mujeres y promedio de días.
@@ -511,12 +600,17 @@ clave sigue distinguiendo mayúsculas. Decidido el 2026-10-27.
 
 ## 10. Cómo se mantiene este documento
 
-1. Toda decisión que cierre una discusión entra acá el mismo día, con su
-   fundamento. Una decisión sin fundamento escrito se rediscute en tres semanas.
-2. Cada regla nueva viene con su prueba en `tests/test_decisiones.py`. Una regla
-   sin prueba se incumple sin que nadie se entere, y hay dos precedentes.
-3. Si una prueba falla, hay dos posibilidades y ninguna es arreglar la prueba: o
+1. Toda decisión de cálculo nueva o cambiada entra en `DECISIONES.md`, con su
+   fundamento, y se refleja acá en el mismo cambio. Una decisión sin
+   fundamento escrito se rediscute en tres semanas.
+2. Antes de cerrar una rama, se revisa que los dos documentos digan lo mismo y
+   se actualiza la fecha de "Última revisión". `tests/test_reglas_de_calculo.py`
+   falla si `DECISIONES.md` tiene, en Instrumento, Análisis o Datos, una fecha
+   posterior a esa revisión. La prueba solo mira fechas: que el contenido
+   coincida lo revisa quien cierra la rama.
+3. Cada regla nueva viene con su prueba en `tests/`. Una regla sin prueba se
+   incumple sin que nadie se entere, y hay dos precedentes.
+4. Si una prueba falla, hay dos posibilidades y ninguna es arreglar la prueba: o
    alguien rompió la regla sin darse cuenta y se corrige el código, o la decisión
-   cambió y falta su entrada nueva acá.
-4. Este documento es la fuente. La versión viva está en `DECISIONES.md` dentro
-   del repositorio, versionada junto al código que la implementa.
+   cambió y falta su entrada nueva.
+5. Si este documento y `DECISIONES.md` se contradicen, manda `DECISIONES.md`.

@@ -41,6 +41,14 @@ Si el knowledge y el repositorio se contradicen, manda el repositorio.
 - Decisión que cierra una discusión: `DECISIONES.md` con su fundamento, y su
   prueba en `tests/`. Una decisión sin prueba se incumple sin que nadie se
   entere.
+- Decisión de cálculo nueva o cambiada en `DECISIONES.md`: se refleja en
+  `QALAT_REGLAS_DE_CALCULO.md` en el mismo cambio, con la fecha de "Última
+  revisión" al día. Antes de cerrar una rama, Claude revisa que los dos digan lo
+  mismo. `tests/test_reglas_de_calculo.py` falla si `DECISIONES.md` tiene, en
+  Instrumento, Análisis o Datos, una fecha posterior a esa revisión; el
+  contenido no lo puede comparar, eso lo revisa Claude. Las reglas quedaron sin
+  revisar desde el 10 de diciembre de 2026 y les faltaron cuatro decisiones de
+  seguimiento de los días 11 y 12.
 - Lo que falta o se descartó: `PENDIENTES.md`.
 
 ## La carpeta local del proyecto se revisa al empezar y se deja al día
@@ -177,8 +185,9 @@ centros.
   atrasado respecto de `origin/main`, avisar y hacer `git pull` en `main` antes
   de crear la rama. Rodrigo también trabaja desde chats en la nube, que suben
   directo a GitHub.
-- **Flujo de un cambio:** rama, pruebas locales (regla 1 y 2), commit, push de
-  la rama, esperar GitHub Actions en verde. Push de una rama que no es `main` no
+- **Flujo de un cambio:** rama, pruebas locales (regla 1 y 2), revisar que
+  `DECISIONES.md` y `QALAT_REGLAS_DE_CALCULO.md` digan lo mismo, commit, push
+  de la rama, esperar GitHub Actions en verde. Push de una rama que no es `main` no
   publica nada: se puede hacer sin pedir permiso aparte.
 - **Juntar con `main` (regla 10).** Claude Code deja siempre la rama lista:
   pruebas locales, commit, push de la rama, Actions en verde, y una nota con qué

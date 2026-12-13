@@ -6,6 +6,22 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 ---
 
+## 2026-12-13
+
+- `QALAT_REGLAS_DE_CALCULO.md` al día con `DECISIONES.md` (última revisión
+  2026-12-13): cuatro reglas nuevas de seguimiento ("Mejora"/"Empeora" en vez
+  de flechas, cobertura con sus dos números y aviso con menos de 30 pacientes,
+  período desde el primer TOP, alcance del índice de cambio fiable), las
+  tarjetas de actividad que cuentan todos los ingresos, Bolivia y Honduras en la
+  tabla de sustancias y en los filtros por país, y la detección de país por
+  códigos de centro. La sección de mantenimiento dice que manda
+  `DECISIONES.md`. Prueba nueva `tests/test_reglas_de_calculo.py`: falla si
+  `DECISIONES.md` tiene, en Instrumento, Análisis o Datos, una fecha posterior a
+  la "Última revisión" de las reglas.
+- `CLAUDE.md`: toda decisión de cálculo nueva en `DECISIONES.md` se refleja en
+  `QALAT_REGLAS_DE_CALCULO.md` en el mismo cambio, y antes de cerrar una rama se
+  revisa que los dos digan lo mismo.
+
 ## 2026-12-12
 
 - Monitor de la app (`monitor/revisar_app.py`, `monitor_app.yml`): corre
