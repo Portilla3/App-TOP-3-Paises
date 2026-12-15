@@ -33,6 +33,7 @@ FORMULARIO_POR_PAIS = {
     'México Mahanaim':    'index_mahanaim.html',
     'Bolivia':            'index_bolivia.html',
     'Honduras':           'index_honduras.html',
+    'República Dominicana': 'index_republicadominicana.html',
 }
 
 SI_NO = {'hurto', 'robo', 'venta_droga', 'rina_pelea', 'otra_accion',

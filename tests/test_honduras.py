@@ -8,9 +8,10 @@ Dos riesgos que cierran:
    la metanfetamina con México. Antes, un conjunto de registros sin columna de
    país y con crack se declaraba "El Salvador", y con metanfetamina "México".
    Los datos de Honduras nunca pueden quedar como otro país: el país sale de la
-   columna `pais`, o de los códigos de centro de su formulario, o de la
-   combinación crack con metanfetamina, que solo tiene Honduras, o queda
-   desconocido.
+   columna `pais`, o de los códigos de centro de su formulario, o queda
+   desconocido. Crack con metanfetamina dijo Honduras hasta el 2026-12-15;
+   desde entonces República Dominicana usa el mismo formulario y esa
+   combinación ya no dice el país (tests/test_republica_dominicana.py).
 
 2. Honduras entra a la plataforma sin ningún TOP. El perfil tiene que funcionar
    con cero registros: login, panel, pestañas y reportes sin ningún error en
@@ -192,9 +193,10 @@ def test_solo_metanfetamina_ya_no_es_mexico():
     assert detectar_pais(df) is None
 
 
-def test_crack_con_metanfetamina_es_honduras():
+def test_crack_con_metanfetamina_ya_no_es_honduras():
+    """Desde 2026-12-15 es también el formulario de República Dominicana."""
     df = pd.DataFrame({'crack_total': [4, None], 'metanfetamina_total': [None, 2]})
-    assert detectar_pais(df) == 'Honduras'
+    assert detectar_pais(df) is None
 
 
 def test_la_columna_de_pais_manda():

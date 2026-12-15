@@ -6,6 +6,17 @@ sí; el orden es de aparición.
 
 ---
 
+## Del 2026-12-15 · República Dominicana
+
+**Falta el secreto `PASSWORD_REPUBLICA_DOMINICANA` en Streamlit Cloud.** Sin
+él, nadie puede entrar al perfil de gobierno de República Dominicana. Se crea
+antes de publicar la rama en `main`.
+
+**Sin clave de administrador en `pais_admin`.** Las claves de los tres centros
+las crea Rodrigo, no el gobierno, así que la pestaña "Claves de centros" de
+República Dominicana no funciona hasta que exista esa fila. Se crea con
+`sql/admin_claves_centros.sql` si el país llega a administrar sus claves.
+
 ## Del 2026-12-08 · Honduras
 
 **Falta crear la clave de administrador de Honduras en `pais_admin`.** Sin esa

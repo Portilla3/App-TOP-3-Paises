@@ -1,6 +1,6 @@
 """
 app.py — QALAT · Sistema de Monitoreo de Resultados de Tratamiento
-v5.4 — login por país · Perú / Ecuador / México / México CIJ / El Salvador / México Monte Fénix / México Mahanaim / Bolivia / Honduras / UNODC
+v5.4 — login por país · Perú / Ecuador / México / México CIJ / El Salvador / México Monte Fénix / México Mahanaim / Bolivia / Honduras / República Dominicana / UNODC
        + pestaña Corrección de registros (editar / eliminar en Supabase)
 """
 import streamlit as st
@@ -233,9 +233,10 @@ PAISES_CONFIG = {
     'El Salvador':        {'flag': '🇸🇻', 'color': '#0F47AF'},
     'Bolivia':            {'flag': '🇧🇴', 'color': '#007934'},
     'Honduras':           {'flag': '🇭🇳', 'color': '#0073CF'},
+    'República Dominicana': {'flag': '🇩🇴', 'color': '#002D62'},
     'UNODC':        {'flag': '🌐', 'color': NAVY},
 }
-PAISES_ACTIVOS = ['Perú', 'Ecuador', 'México', 'México CIJ', 'El Salvador', 'México Monte Fénix', 'México Mahanaim', 'Bolivia', 'Honduras']   # ← agregar aquí para sumar países
+PAISES_ACTIVOS = ['Perú', 'Ecuador', 'México', 'México CIJ', 'El Salvador', 'México Monte Fénix', 'México Mahanaim', 'Bolivia', 'Honduras', 'República Dominicana']   # ← agregar aquí para sumar países
 
 SECRET_KEY_MAP = {
     'Perú':        'PASSWORD_PERU',
@@ -247,6 +248,7 @@ SECRET_KEY_MAP = {
     'El Salvador':        'PASSWORD_ELSALVADOR',
     'Bolivia':            'PASSWORD_BOLIVIA',
     'Honduras':           'PASSWORD_HONDURAS',
+    'República Dominicana': 'PASSWORD_REPUBLICA_DOMINICANA',
     'UNODC':       'PASSWORD_UNODC',
 }
 
@@ -900,7 +902,8 @@ with st.sidebar:
 # Monte Fénix y Mahanaim son un solo centro cada una: su perfil de institución ya
 # es el del centro, así que no administran claves de centros.
 SIN_GESTION_DE_CLAVES = {'México Monte Fénix', 'México Mahanaim'}
-PAISES_CON_CLAVES = ['Perú', 'Ecuador', 'El Salvador', 'México', 'México CIJ', 'Bolivia', 'Honduras']
+PAISES_CON_CLAVES = ['Perú', 'Ecuador', 'El Salvador', 'México', 'México CIJ', 'Bolivia', 'Honduras',
+                     'República Dominicana']
 
 if es_unodc:
     tab_panel, tab_reportes, tab_correccion, tab_claves, tab_respaldos = st.tabs(
@@ -1598,7 +1601,8 @@ with tab_reportes:
 # solo registros de su país, con motivo, y cada cambio queda en top_correcciones.
 # Ver DECISIONES.md, "Los registros se corrigen dentro de la app, con bitácora".
 PAISES_CORRECCION = ['Perú', 'Ecuador', 'El Salvador', 'México', 'México CIJ',
-                     'México Monte Fénix', 'México Mahanaim', 'Bolivia', 'Honduras']
+                     'México Monte Fénix', 'México Mahanaim', 'Bolivia', 'Honduras',
+                     'República Dominicana']
 
 
 def _tras_corregir():

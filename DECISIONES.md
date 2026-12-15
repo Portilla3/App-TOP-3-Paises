@@ -238,7 +238,7 @@ requiere el conector de Supabase y se hace a mano.
 ### El formulario de Perú se llama `index.html` y no se renombra
 **Regla.** `index.html` es el formulario de ingreso de Perú. No se renombra a
 `index_peru.html` ni se convierte en portal, aunque rompa la convención de los
-otros seis países.
+otros países.
 
 **Fundamento.** Perú fue el primer país y su formulario quedó como página raíz
 del sitio. Los centros peruanos tienen esa URL guardada por fuera del sistema,
@@ -1120,6 +1120,21 @@ sin metanfetamina se habría declarado El Salvador. En la base, la columna `pais
 siempre viene, así que esto solo cuenta para un Excel subido a mano.
 
 *2026-12-08*
+
+### Crack con metanfetamina tampoco dice el país
+**Regla.** República Dominicana usa el mismo formulario de sustancias que
+Honduras. Sin columna de país ni códigos de centro, solo la heroína identifica
+un país (Ecuador). Crack con metanfetamina deja el país como desconocido, igual
+que el crack solo, la metanfetamina sola y la pasta base. Con los códigos de
+centro sí se distinguen: FUNCA, CHUEC y DJTCHI son de República Dominicana.
+Pruebas en `tests/test_republica_dominicana.py` y `tests/test_honduras.py`.
+
+**Fundamento.** La misma regla: un país desconocido no recorta nada; un país
+equivocado sí. Con la regla anterior, un archivo de República Dominicana sin
+columna de país ni códigos de centro se habría declarado Honduras. Aprobado por
+Rodrigo al sumar República Dominicana.
+
+*2026-12-15*
 
 ---
 

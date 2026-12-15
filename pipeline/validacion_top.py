@@ -245,6 +245,8 @@ CATEGORIAS_POR_PAIS = {
     # Honduras (TOP v2, nov-2026): crack y metanfetamina; los sedantes van en
     # "Otra sustancia problema".
     'Honduras':             ['Alcohol', 'Marihuana', 'Crack', 'Cocaína', 'Metanfetamina', OTRA_SUSTANCIA],
+    # República Dominicana (TOP v2, nov-2026): el mismo formulario de Honduras.
+    'República Dominicana': ['Alcohol', 'Marihuana', 'Crack', 'Cocaína', 'Metanfetamina', OTRA_SUSTANCIA],
 }
 
 # Etiqueta visible por país. México presenta cocaína y crack como una sola
@@ -256,6 +258,7 @@ ETIQUETAS_POR_PAIS = {
     'México Mahanaim':      {'Cocaína': 'Cocaína/crack', 'Metanfetamina': 'Metanfetamina (cristal)'},
     'Ecuador':              {'Pasta Base': 'Pasta Base/basuco'},
     'Honduras':             {'Metanfetamina': 'Metanfetamina (cristal)'},
+    'República Dominicana': {'Metanfetamina': 'Metanfetamina (cristal)'},
 }
 
 # Sinónimos y erratas del histórico, de cuando el campo era texto libre.
@@ -341,13 +344,13 @@ def etiqueta_sustancia(categoria, pais=None):
 # La pasta base sola ya no delata a nadie (2026-11-24): Perú y Bolivia tienen el
 # mismo formulario de sustancias. Desde Honduras (2026-12-08) tampoco el crack
 # solo (El Salvador y Honduras) ni la metanfetamina sola (México y Honduras).
-# Crack con metanfetamina, en cambio, solo está en el formulario de Honduras.
+# Desde República Dominicana (2026-12-15) tampoco crack con metanfetamina: su
+# formulario es el de Honduras. Ahí el país sale de los códigos de centro.
 # Ver DECISIONES.md, "La pasta base sola no dice el país".
 _HUELLA_PAIS = [
     (('heroina',),               'Ecuador'),
-    (('crack', 'metanfetamina'), 'Honduras'),
 ]
-_SUSTANCIAS_HUELLA = ('heroina', 'crack', 'metanfetamina')
+_SUSTANCIAS_HUELLA = ('heroina',)
 
 # Formulario TOP de cada país. Sus listas de códigos de centro dicen de qué país
 # es un registro cuando falta la columna de país. La prueba
@@ -362,6 +365,7 @@ FORMULARIO_POR_PAIS = {
     'México Mahanaim':    'index_mahanaim.html',
     'Bolivia':            'index_bolivia.html',
     'Honduras':           'index_honduras.html',
+    'República Dominicana': 'index_republicadominicana.html',
 }
 _RAIZ_REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -425,7 +429,8 @@ def detectar_pais(df):
     columnas para todas las sustancias del sistema estén llenas o no, y la sola
     presencia de `heroina_total` no dice nada. La pasta base sola no basta: es
     de Perú y de Bolivia. Tampoco el crack solo (El Salvador y Honduras) ni la
-    metanfetamina sola (México y Honduras).
+    metanfetamina sola (México y Honduras), ni las dos juntas (Honduras y
+    República Dominicana).
 
     Devuelve None si no logra determinarlo, y en ese caso quien llame debe
     permitir todas las categorías en vez de filtrar de más.

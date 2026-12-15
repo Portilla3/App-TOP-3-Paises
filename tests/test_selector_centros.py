@@ -21,7 +21,8 @@ from pipeline.validacion_top import FORMULARIO_POR_PAIS, centros_por_pais  # noq
 
 SEP = ' · '
 CON_NOMBRE = ['index_ecuador.html', 'index_mexicocij.html', 'index_mexico.html',
-              'index_elsalvador.html', 'index_honduras.html', 'index_bolivia.html']
+              'index_elsalvador.html', 'index_honduras.html', 'index_bolivia.html',
+              'index_republicadominicana.html']
 TODOS = list(FORMULARIO_POR_PAIS.values())
 
 # DFIMB002826 (Valle Madero) estaba marcado "No" en la planilla, pero IMSS

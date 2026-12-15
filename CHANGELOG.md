@@ -6,6 +6,23 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 ---
 
+## 2026-12-15
+
+- República Dominicana, país nuevo. Formulario `index_republicadominicana.html`,
+  copia de `index_honduras.html`, porque el TOP República Dominicana versión 2
+  (noviembre 2026) es el mismo de Honduras: alcohol, marihuana, crack, cocaína,
+  metanfetamina (cristal) y otra sustancia, con la misma transgresión y salud.
+  Cambian el título, la bandera, la portada, `pais:'República Dominicana'` y la
+  lista de centros: FUNCA, CHUEC y DJTCHI, con su nombre corto en el selector
+  y el nombre completo en un comentario. `app.py`: República Dominicana en el
+  login con su clave `PASSWORD_REPUBLICA_DOMINICANA`, en Claves de centros y en
+  Corrección. `validacion_top.py`: sus categorías y etiquetas, las de Honduras;
+  crack con metanfetamina ya no identifica a Honduras y deja el país como
+  desconocido. `correccion.py` y `gestion_claves.py` leen su lista del
+  formulario nuevo. Pruebas en `tests/test_republica_dominicana.py`, incluida
+  una que compara el formulario con el de Honduras; el país sumado a las de
+  formularios, reportes y selector, y ajustada la de Honduras.
+
 ## 2026-12-13
 
 - `QALAT_REGLAS_DE_CALCULO.md` al día con `DECISIONES.md` (última revisión

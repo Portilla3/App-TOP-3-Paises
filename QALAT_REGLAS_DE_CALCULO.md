@@ -1,7 +1,7 @@
 # QALAT · Reglas de cálculo
 
 Cómo se cuenta cada cosa en este sistema, y por qué. Última revisión:
-2026-12-13.
+2026-12-15.
 
 Este documento no describe el estado del proyecto ni lo que falta hacer: eso
 vive en el documento de estado. Acá están solo los criterios, que cambian mucho
@@ -180,7 +180,7 @@ un cero falso. Y no es una decisión de análisis, es leer lo que el instrumento
 hizo: un mexicano no puede elegir heroína, no está en su lista, así que la
 escribió en el campo de otra sustancia.
 
-| | Perú | Bolivia | Ecuador | El Salvador | Honduras | México |
+| | Perú | Bolivia | Ecuador | El Salvador | Honduras y Rep. Dominicana | México |
 |---|---|---|---|---|---|---|
 | | Alcohol | Alcohol | Alcohol | Alcohol | Alcohol | Alcohol |
 | | Marihuana | Marihuana | Marihuana | Marihuana | Marihuana | Marihuana |
@@ -193,7 +193,8 @@ escribió en el campo de otra sustancia.
 Seis categorías por país, siete en Ecuador. Siempre la última es Otra sustancia.
 México vale para sus cuatro instituciones. Bolivia usa la lista de Perú. En
 Honduras la metanfetamina (cristal) reemplaza a los sedantes; tranquilizantes y
-pastillas van en Otra sustancia.
+pastillas van en Otra sustancia. República Dominicana usa el formulario de
+Honduras.
 
 `CATEGORIAS_POR_PAIS` · `clasificar_sustancia(texto, pais)`
 
@@ -333,18 +334,19 @@ registros que debía excluir, sin avisar.
 La columna existe en los dos formatos: `pais` en la tabla de Supabase y
 `pais_TOP1` en el Base Wide. Si falta, el país sale de los códigos de centro,
 comparados con la lista del formulario de cada país. Si tampoco están, las
-sustancias sirven solo cuando son exclusivas de un formulario: la heroína dice
-Ecuador, y crack junto con metanfetamina dice Honduras. La pasta base sola (Perú
-y Bolivia), el crack solo (El Salvador y Honduras) y la metanfetamina sola
-(México y Honduras) dejan el país como desconocido, y se muestran todas las
-categorías. Esa deducción mira el contenido y no la presencia de la columna: el
+sustancias sirven solo cuando son exclusivas de un formulario, y hoy solo la
+heroína lo es: dice Ecuador. La pasta base (Perú y Bolivia), el crack (El
+Salvador, Honduras y República Dominicana) y la metanfetamina (México, Honduras
+y República Dominicana), solos o juntos, dejan el país como desconocido, y se
+muestran todas las categorías. Esa deducción mira el contenido y no la presencia de la columna: el
 Base Wide genera columnas para todas las sustancias del sistema, llenas o no.
 
 **Por qué.** Un país desconocido no recorta nada; un país equivocado sí. Antes,
 un archivo de Bolivia sin columna de país se habría declarado Perú, y uno de
-Honduras sin metanfetamina, El Salvador. En la base la columna `pais` siempre
-viene, así que esto solo cuenta para un Excel subido a mano. Decidido el
-2026-11-24 y ajustado el 2026-12-08.
+Honduras sin metanfetamina, El Salvador, y uno de República Dominicana,
+Honduras. En la base la columna `pais` siempre viene, así que esto solo cuenta
+para un Excel subido a mano. Decidido el 2026-11-24 y ajustado el 2026-12-08 y
+el 2026-12-15.
 
 `detectar_pais()` · `centros_por_pais()`
 
@@ -365,11 +367,11 @@ crack en Perú no es un faltante, es una sustancia que su formulario no pregunta
 
 | Sustancia | Filtro |
 |---|---|
-| alcohol, marihuana, cocaina, otra_sust | sin filtro, las preguntan los nueve formularios |
-| sedantes | `AND pais <> 'Honduras'` |
+| alcohol, marihuana, cocaina, otra_sust | sin filtro, las preguntan los diez formularios |
+| sedantes | `AND pais NOT IN ('Honduras','República Dominicana')` |
 | pastabase | `AND pais IN ('Perú','Ecuador','Bolivia')` |
-| crack | `AND pais IN ('El Salvador','Honduras')` |
-| metanfetamina | `AND (pais LIKE 'México%' OR pais = 'Honduras')` |
+| crack | `AND pais IN ('El Salvador','Honduras','República Dominicana')` |
+| metanfetamina | `AND (pais LIKE 'México%' OR pais IN ('Honduras','República Dominicana'))` |
 | heroina | `AND pais = 'Ecuador'` |
 
 El `LIKE` es necesario porque conviven México, México CIJ, México Mahanaim y
