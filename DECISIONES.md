@@ -566,8 +566,10 @@ solo códigos.
 
 **Desde.** Ecuador, México CIJ, México IMSS-Bienestar y El Salvador, el
 2026-12-08, con los nombres que mandó cada país. Bolivia desde el 2026-12-10,
-con los nombres cortos que confirmó el 9-dic-2026. Los demás formularios siguen
-con solo el código hasta que lleguen sus nombres.
+con los nombres cortos que confirmó el 9-dic-2026. Perú desde el 2026-12-17,
+con los de su planilla de responsables; los códigos sin nombre se ven solo con
+el código. Los demás formularios siguen con solo el código hasta que lleguen
+sus nombres.
 
 **Dónde vive.** Los formularios de la lista `CON_NOMBRE`. Sus pruebas, en
 `tests/test_selector_centros.py`.

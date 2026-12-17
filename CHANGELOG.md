@@ -6,6 +6,16 @@ commit que el cambio que describe. Las decisiones y su fundamento viven en
 
 ---
 
+## 2026-12-17
+
+- `index.html` (Perú) muestra "CÓDIGO · Nombre" con los nombres cortos de la
+  planilla de responsables que mandó Perú, con tildes y "CSMC Chiclayo"
+  corregido, y deja buscar por código o nombre. 26 centros con nombre; los
+  otros 12 códigos se ven solo con el código. A la base sigue llegando solo el
+  código. Bloque del selector, su CSS y la validación al enviar copiados sin
+  cambios de `index_bolivia.html`. Perú en `CON_NOMBRE` de
+  `tests/test_selector_centros.py`, con prueba de sus 38 opciones.
+
 ## 2026-12-15
 
 - República Dominicana, país nuevo. Formulario `index_republicadominicana.html`,

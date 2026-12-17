@@ -22,7 +22,7 @@ from pipeline.validacion_top import FORMULARIO_POR_PAIS, centros_por_pais  # noq
 SEP = ' · '
 CON_NOMBRE = ['index_ecuador.html', 'index_mexicocij.html', 'index_mexico.html',
               'index_elsalvador.html', 'index_honduras.html', 'index_bolivia.html',
-              'index_republicadominicana.html']
+              'index_republicadominicana.html', 'index.html']
 TODOS = list(FORMULARIO_POR_PAIS.values())
 
 # DFIMB002826 (Valle Madero) estaba marcado "No" en la planilla, pero IMSS
@@ -151,6 +151,11 @@ def test_nombres_de_hasta_40_caracteres_y_sin_separador(nombre):
 @pytest.mark.parametrize('nombre', CON_NOMBRE)
 def test_todos_los_centros_de_estos_formularios_tienen_nombre(nombre):
     sin = [v for v, t in _opciones(nombre) if not _codigo_y_nombre(v, t)[1]]
+    if nombre == 'index.html':
+        # Perú es el único con códigos sin nombre: los que no vinieron en su
+        # planilla. Se ven solo con el código, y son exactamente estos.
+        assert sin == [c for c, n in PERU if not n]
+        return
     assert not sin, f'{nombre}: sin nombre {sin}'
 
 
@@ -194,3 +199,31 @@ BOLIVIA = [
 
 def test_bolivia_con_los_nombres_que_confirmo():
     assert [_codigo_y_nombre(v, t) for v, t in _opciones('index_bolivia.html')] == BOLIVIA
+
+
+# Nombres cortos de la planilla de responsables de Perú (diciembre 2026), con
+# las tildes que faltaban y "CSMCCHICLAYO" corregido. Los códigos que no
+# vienen en la planilla quedan solo con el código; Majes (EESS16MA) y
+# Moquegua (EESS20MO) también, hasta que Rodrigo confirme sus códigos.
+PERU = [
+    ('EESS01PE', 'CT Portal Hacia el Éxito'), ('EESS02SB', 'CSMC Simón Bolívar'),
+    ('EESS03CA', 'CT Casa Amarse'), ('EESS04AV', 'CT Fuente de Agua Viva'),
+    ('EESS05MQ', 'CSMC Mosoq Qallariy Chivay'), ('EESS06SA', 'CSMC San Agustín'),
+    ('EESS07SM', 'CSMC San Martín de Porres'), ('EESS08C', 'CSMC Cocachacra'),
+    ('EESS09H', 'CSMC Hunter'), ('EESS10M', ''), ('EESS11Y', 'CSMC Allin Kay Yura'),
+    ('EESS12S', 'CSMC Socabaya'), ('EESS13C', 'CSMC Cayma'), ('EESS14A', 'CSMC Ayelen'),
+    ('EESS15UV', 'CSMC Ubaldo Vargas Casilla - La Joya'), ('EESS16MA', ''),
+    ('EESS17LR', 'CSMC La Real'), ('EESS18CAM', 'CSMC Camaná'), ('EESS19OM', 'CSMC Omate'),
+    ('EESS20MO', ''), ('EESS21ML', 'CSMC Mariano Lino Urquieta'),
+    ('EESS22CG', 'CSMC Dr. César Gallardo'), ('EESS23LIO', 'CSMC Ilo'),
+    ('EESS24CH', 'CSMC Chiclayo'), ('EESS25NA', 'CSMC Naylamp'), ('EESS26FB', ''),
+    ('EESS27JPM', 'CSMC Juan Pardo y Miguel - Patapo'), ('EESS28CI', 'CSMC Conexión Integral'),
+    ('EESS29EL', 'CSMC Elohim'), ('EESS30JCV', ''), ('EESS31TO', ''),
+    ('EESS32CCH', 'CSMC Cruz de Chalpón'), ('EESS33UBA', ''), ('EESS34AS', ''),
+    ('EESS35SG', ''), ('EESS36IH', ''), ('EESS37BA', ''), ('EESS38BV', ''),
+]
+
+
+def test_peru_con_los_nombres_de_su_planilla():
+    assert [_codigo_y_nombre(v, t) for v, t in _opciones('index.html')] == PERU
+    assert sum(1 for _, n in PERU if n) == 26
